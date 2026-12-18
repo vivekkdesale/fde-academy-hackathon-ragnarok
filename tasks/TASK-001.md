@@ -1,6 +1,8 @@
 # TASK-001: scenario B4 end to end (payable amount)
 
-Status: AWAITING_APPROVAL (G4). Also needs G3 (a short architecture from SA) first. Assigned: DEV.
+Status: APPROVED (G4, APR-002). G3 approved. Assigned: DEV.
+**Full brief:** root HANDOFF.md, "RAG-001 Developer brief", with PLAN.md 3A (nine acceptance checks). Changes to that brief:
+tests and question/key files go in `tests/` (not `eval/`); results go in `handovers/HO-TASK-001-DEV.md`; DEV has no shell, the PM runs the tests.
 
 - Problem / stakeholder: a claims executive needs a correct, cited payable figure. Objective: fewer wrong payments.
 - Persona: claims_executive, user ST-003. Scenario: B4.
@@ -20,4 +22,4 @@ Status: AWAITING_APPROVAL (G4). Also needs G3 (a short architecture from SA) fir
 - Dependencies: APR-001 (git baseline), G3 architecture, a free model key in app/.env.
 - Expected modified files: app/ (calculator, database access, app.py), tests/ for this task.
 - Business value: one correct, traceable payable figure; any time or money saving is an ASSUMPTION until measured.
-- Approval reference: none yet.
+- Approval reference: APR-002.
