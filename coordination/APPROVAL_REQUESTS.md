@@ -24,7 +24,7 @@ Reply: `APPROVE G0 G2 SETUP APR-001`, or `REJECT APR-001` with a reason.
 **Recommendation:** keep that history; merge both AGENTS.md (six agents plus its hard rules); TASK-001 = the RAG-001 brief in HANDOFF.md, with tests in tests/ instead of eval/; accept the architecture draft with its defaults (SIU password from an env var, Engine Protect follows the wording).
 **Alternatives:** A) as recommended. B) drop this six-agent setup and run RAG-001 with one developer (faster, no independent review). C) replace the old documents with the new ones.
 **Evidence:** PLAN.md, HANDOFF.md, architecture/ARCHITECTURE.md, evaluations/BASELINE_SCORECARD.md (starter: 2 of 110).
-**Risks:** REV returned CHANGES_REQUIRED on the architecture (3 HIGH, 5 MEDIUM, reviews/ARCH-001_REVIEW.md); SA is fixing them, not yet re-reviewed. None of the 3 HIGH affects TASK-001. The push publishes agent files and your name. Build time is short.
+**Risks:** REV returned CHANGES_REQUIRED on the architecture (3 HIGH, 5 MEDIUM, reviews/ARCH-001_REVIEW.md); SA fixed them and REV re-reviewed: PASS_WITH_OBSERVATIONS. None of the 3 HIGH affects TASK-001. The push publishes agent files and your name. Build time is short.
 **Impact:** approval starts DEV on TASK-001 only and publishes the local commits. Rejection: nothing is built or pushed.
 **Also open, not blocking:** G1 business case (business/BUSINESS_CASE.md).
 

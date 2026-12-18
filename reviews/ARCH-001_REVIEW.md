@@ -26,3 +26,23 @@ None.
 - Step points in A:77-82 add up to 114 and match SCENARIOS.md.
 - Trusting `user.role` (A:62) follows API.md and is disclosed.
 - No decision records the role/guard model or hosting; decisions 1 and 4 rest partly on "the owner's earlier plan", which I did not verify.
+
+## RE-REVIEW (round 1; supersedes the outcome above)
+**Outcome: PASS_WITH_OBSERVATIONS.** All 3 HIGH and 5 MEDIUM findings are resolved in the design. Document review only; code and tests NOT_EXECUTED. No final approval.
+
+| # | Result | Evidence |
+|---|---|---|
+| 1 Cache key | Resolved | A:84 keys on resolved intent and entities, user id, role, data hash |
+| 2 not_found test | Resolved, see O1 | A:39 drops rank-fusion scores; raw cut-off plus term match |
+| 3 Restricted text | Resolved | A:28 run-time extraction, memory only, no external model |
+| 4 Access map | Resolved | A:41-50 and Decision 7; files 01-30 and `_archive` are all assigned |
+| 5 Guard | Resolved | A:8 refuses only requests to act; B3, E1, D6 named as tests |
+| 6 Past garage status | Resolved, see O2 | A:60 builds a per-garage timeline from bulletins |
+| 7 `value` formats | Resolved | A:79 one formatter |
+| 8 R10 deliverables | Resolved | A:97-105; APPROVALS.md APR-001 covers the public repo and push |
+
+Observations for implementation:
+- O1 (MEDIUM): A:39 requires every "narrowing term" to appear, but does not say how such terms are picked, and the cut-off is not yet set. Reworded or Hinglish questions (D2, F5) could get a false `not_found`; test them.
+- O2 (LOW): A:60 infers earlier status by reversing a later event. Say in the answer that it is inferred.
+- O3 (LOW): LOW findings 9-11 are not addressed in the revision; they do not block G3.
+- Not checked: the Manual sections that A:44 opens to all.

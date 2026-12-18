@@ -5,7 +5,7 @@ Not verified: no code was run. Read for this draft: kit guides, scenarios and ke
 
 ## 1. Flow
 `request -> guard (role, scope, refusals) -> router -> handler -> composer (answer, value, sources, refused)`
-- **Guard (code):** approve or change requests, legal advice, other people's records and restricted files are refused before any retrieval or model call. An unknown user or role is refused.
+- **Guard (code):** requests to act (approve or change something), legal advice, other people's records and restricted files are refused before any retrieval or model call. An unknown user or role is refused. Questions about approval ("who may approve", "how much once approved") are not refused; test B3, E1 and D6 against C3.
 - **Router (rules):** patterns plus entities (claim, policy, garage, date, amount). Intents: db_lookup, db_count, payable, authority, survey_rule, garage_status, claim_file, document_qa. A model classifies only when rules do not match (English and Hinglish).
 - **Follow-ups:** per (user id, conversation_id), keep the last claim, policy and intent. Access is rechecked on every turn.
 - **Handlers:** typed code. A model only phrases or extracts from retrieved clauses; it never computes and never chooses who may see what.
@@ -25,7 +25,7 @@ Not verified: no code was run. Read for this draft: kit guides, scenarios and ke
 | Archive, drafts, other insurers | Flagged and never used as a rule source (Manual 2.5, 2.7) |
 | SQLite database | Queried live, not indexed |
 
-One bad file never stops startup. Aadhaar numbers are cut to the last four digits at ingestion, before any index, cache, log or model (Manual 9.4). The committed cache saves model calls; a changed file has a new hash and is read again.
+One bad file never stops startup. Aadhaar numbers are cut to the last four digits at ingestion, before any index, cache, log or model (Manual 9.4). The committed cache saves model calls; a changed file has a new hash and is read again. Protected files (SIU) are never in it: their text is extracted at run time, kept in memory only, and not sent to an external model.
 
 ## 3. Chunk metadata
 `file, locator (clause/section/paragraph/sheet/page), doc_type, authority (wording, circular, manual, sop, bulletin, other), status (issued, proposed, withdrawn, draft, archive, other_insurer, unreadable), version, effective_from, effective_to, supersedes, regions, cities, causes, claim_no, access (all, staff, manager), file_hash`
@@ -36,7 +36,18 @@ Facts that decide answers are also extracted into small tables with their locato
 2. BM25 plus bge-small embeddings, merged by reciprocal rank fusion. Document vectors are built once; if the model cannot load, BM25 alone still works.
 3. Expand links: defined words (Manual 1), footnotes and Annexure C endorsements, "see clause X", circular replaces or withdraws.
 4. Precedence, resolved in code: governing wording > circular in force > manual and SOP > bulletin > FAQ and brochure (Manual 2.1-2.9). Proposed, draft and tracked text never apply.
-5. No deciding clause above the threshold: `value: not_found`, no guess.
+5. **not_found test** (rank-fusion scores are not used, as rank order says nothing about relevance). A clause qualifies only if (a) its raw cosine or BM25 score passes a cut-off set on the scenarios, and (b) every narrowing term of the question (such as "electric", "hospitalisation") appears in the clause or its section, after an alias list ("RC book" = Registration Certificate). Otherwise `value: not_found`. Test on A4, F4, F5 (must still answer) and reworded variants.
+
+**Access by file** (deny by default: an unlisted file is visible to no one):
+| Files | Who |
+|---|---|
+| 01, 02, 03, 08, 09, 14, 15, 20; Manual (16) section 3 and Annexure A; 07 | all |
+| Rest of 16; 04, 05, 06, 10, 11, 12, 13, 22, 25, 26, 29, 30 | staff |
+| Claim files 17, 18, 19, 27, 28 | staff; a customer only for their own claim |
+| 23 (SIU) | manager |
+| 21, 24, `_archive` | no one (never a source of answers) |
+
+A calculator may apply a staff rule (a circular, a bulletin event) to a customer's own case and cite it, without showing the file's text.
 
 ## 5. Deterministic calculators
 | Calculator | Rules |
@@ -46,7 +57,7 @@ Facts that decide answers are also extracted into small tables with their locato
 | authority | Payable (not estimate), SOP section 5, circulars in force by region and cause, total loss to Head of Claims |
 | intimation | Loss to intimation against F1 or a relief circular for that city and date |
 | survey | Photo limit from the circular chain; night loss 11 PM-5 AM and odometer > 1,50,000 km override it |
-| garage_status | Register of 1 Nov 2026 plus bulletin events up to the asked date, by garage ID |
+| garage_status | Timeline per garage ID from all bulletins (effective dates; corrections override). Status on date D = last event on or before D. No earlier event: the reverse of the first later event (a later suspension means cashless before it). No events: the 1 Nov 2026 register. D before the first bulletin: `not_found`. A clash with the register is stated |
 | labour, towing, grievance date | Base rate x city tier; Metro list (1.14) with endorsements in force; grievance policy from call date |
 
 `payable_amount` in the database is a cross-check; a difference is stated. Rates and limits are read from `DATA_DIR`, not typed into code; extraction that fails yields `not_found`, not a stale constant.
@@ -56,7 +67,7 @@ Facts that decide answers are also extracted into small tables with their locato
 - Scope is part of the query: a customer's queries always carry `customer_id = user.id`, so another person's row is never fetched.
 - Exception: a written authorisation on file that names the asker (Manual 9.5) gives status and payable amount of the named claim only.
 - Executive: phone, email and bank numbers masked to the last four; no SIU text (refuse: under manager review). Fraud flags: manager only. Aadhaar: last four for everyone.
-- Retrieval applies the `access` filter before ranking; customers get no internal files, other claims' files or other people's text.
+- Retrieval applies the `access` filter (table in section 4) before ranking; customers get no staff files, other claims' files or other people's text.
 - Document and free-text content is data (C6). It is passed to a model as quoted material, without tools or secrets.
 - Output filter: a final pass masks contacts and Aadhaar by role. Errors and logs carry no personal data.
 - Limit: the API trusts `user.role` as sent (kit contract). On the public URL anyone can claim to be a manager; acceptable only because the data is synthetic.
@@ -65,10 +76,12 @@ Facts that decide answers are also extracted into small tables with their locato
 - Each handler returns the locators it actually used; the model cannot add a source. Format: `file, clause X`; `database: tables`.
 - `refused: true` only for the guard cases. Missing or unreadable facts give `not_found` with `refused: false`. An ambiguous claim asks which one and lists open claim numbers, `value: null`.
 
+- **One formatter in the composer** sets `value` (API.md): amount and count as numbers; `yes`/`no`; status `settled`; role `Claims Manager`; rate `40%`; period `48 hours`; time `11:40 pm`; date `23 December 2026`; `not_found`; or null.
+
 ## 8. Free-tier limits
 - Aim: database and calculator questions use 0 model calls.
 - Chain: Gemini free tier, then OpenRouter `:free` (20/min; 50/day without credit). No Groq assumed.
-- Cache answers by (question, user scope, data hash). Timeouts keep one request under 60 s. If every model fails, return the deciding clause text with its citation.
+- Cache answers by (normalised question, intent and entities after follow-up resolution, user id, role, data hash), so "approve it?" about two claims never shares an answer. Timeouts keep one request under 60 s. If every model fails, return the deciding clause text with its citation.
 - Vision and speech run at build time and are cached, so the deployed service rarely needs them.
 
 ## 9. Build order (submission due 9 AM IST, 19 Dec)
@@ -80,6 +93,16 @@ Facts that decide answers are also extracted into small tables with their locato
 | 4 | Dated events: bulletins, circular chain | D4 F3 F7 | 9 |
 | 5 | Scans, images, audio, protected, unreadable | D8 E1 E2 E3 E4 E5 E6 E7 E8 E9 | 33 |
 | 6 | Voice page (browser speech), deploy, screenshots, video | D9 | 4 |
+
+R10 deliverables:
+| When | Deliverable |
+|---|---|
+| With step 1 | Public repo (push covered by APR-001), thin live URL (deploy needs approval), README and PRD skeletons |
+| After each step | SCORECARD.md from `tools/score.py`, EVALUATION.md notes, DECISIONS.md |
+| By 07:00 IST | Code freeze; finish README, PRD, EVALUATION, screenshots |
+| 07:00-08:30 | Record the 8-10 minute video (with D9), check repo and URL, submit |
+
+If time runs short, stop building at the freeze whatever the step.
 
 Run `tools/score.py` after each step and keep earlier passes. Deploy a thin version right after step 1 so hosting problems show early. Scans in step 5 can be read into the cache in parallel from the start.
 

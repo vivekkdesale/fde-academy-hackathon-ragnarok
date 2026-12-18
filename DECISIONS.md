@@ -30,6 +30,13 @@ All entries are PROPOSED for G3, not approved. No tests have been run yet, so no
 - **Trade-off:** larger image and memory use.
 - **Revisit when:** the host cannot load the model, or BM25 alone scores the same.
 
+## Decision 7: Access is decided in code by a file-by-file table that denies by default.
+- **Context:** R2; some customer answers need one internal section (F5 cites Manual 3.4).
+- **Options:** let the model judge; folder-level access; explicit table by file and section.
+- **Chosen because:** it can be tested, and a new or unlisted file is not exposed.
+- **Trade-off:** a new file stays hidden until it is added to the table.
+- **Revisit when:** a valid question is refused or a judge's data adds files.
+
 ## Decision 5: Gemini free tier first, then OpenRouter free models; no Groq.
 - **Context:** free tiers only (R8).
 - **Options:** Gemini then OpenRouter; Groq; local model only.
