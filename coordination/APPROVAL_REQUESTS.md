@@ -16,3 +16,16 @@
 **Human action regardless:** send the repo link through the WhatsApp form now and tell organisers if you are late.
 
 Reply: `APPROVE G0 G2 SETUP APR-001`, or `REJECT APR-001` with a reason.
+
+---
+# APR-002 (open): one plan, architecture, first task, push
+
+**Conflict found:** the public repo (commit 03cb4ea, 23:50) already holds AGENTS.md, PLAN.md and HANDOFF.md from an earlier session. They record RAG-001 (B4) as approved by you at 23:42; no RAG-001 code was found on disk. They differ from this setup on agent rules, model keys (Gemini + OpenRouter, no Groq) and test folder.
+**Recommendation:** keep that history; merge both AGENTS.md (six agents plus its hard rules); TASK-001 = the RAG-001 brief in HANDOFF.md, with tests in tests/ instead of eval/; accept the architecture draft with its defaults (SIU password from an env var, Engine Protect follows the wording).
+**Alternatives:** A) as recommended. B) drop this six-agent setup and run RAG-001 with one developer (faster, no independent review). C) replace the old documents with the new ones.
+**Evidence:** PLAN.md, HANDOFF.md, architecture/ARCHITECTURE.md, evaluations/BASELINE_SCORECARD.md (starter: 2 of 110).
+**Risks:** REV's architecture review is still running. The push publishes agent files and your name. Build time is short.
+**Impact:** approval starts DEV on TASK-001 only and publishes the local commits. Rejection: nothing is built or pushed.
+**Also open, not blocking:** G1 business case (business/BUSINESS_CASE.md).
+
+Reply: `APPROVE G4 TASK-001, APPROVE G3, APPROVE PUSH (APR-002)`, or say which part to change.
