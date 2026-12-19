@@ -59,7 +59,7 @@ Deploy to Cloud Run from Cloud Shell: `bash deploy.sh`. It asks for a demo passw
 |---|---|
 | RAGnarök scenarios against the live URL, from [SCORECARD.md](SCORECARD.md) | 107 of 110 checked, plus voice |
 | Our own end-to-end questions in `eval/` | 9 of 12 |
-| Automated tests | 173 passed |
+| Automated tests | 176 passed |
 
 Details in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md](PRD.md) and the key decisions in [DECISIONS.md](DECISIONS.md).
 
