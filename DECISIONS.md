@@ -47,3 +47,9 @@ The PM reported a PyAV 19.1.0 incompatibility with the decoder's `metadata_error
 The current `/ask` path makes no hosted generation call. Gemini free tier followed by OpenRouter free models remains a contingency in the design. A local path avoids API quotas but puts more weight on intent coverage and evidence parsing.
 
 Follow-ups use process memory keyed by data directory, caller ID, role and a supplied conversation ID. This reduces accidental context sharing. Restarts and requests reaching another instance can lose the previous claim. Ask for clarification when context is missing. The Dockerfile prepares an offline speech cache and serves the static desk with the API. Image compatibility, latency and peak memory still require measurement under `architecture/DEPLOYMENT.md`.
+
+## 8. One hosted mode for the official contract and the web pages
+
+`DESK_MODE=public` (set in the Dockerfile) listens on all interfaces and serves only `POST /ask`, `/health`, `/docs` and the LaneSure pages. `/ask` accepts the official `{question, user}` body and therefore trusts the role it is sent; the owner accepted this at the deployment gate because all data is synthetic. The web pages never send a role: the server takes it from a signed session and reads it again from the directory. Demo staff accounts share one password chosen at deploy time. Alternative rejected: putting the sign-in in front of `/ask`, which would break the official scorer.
+
+The web pages use the browser's speech recognition for voice. In Chrome this sends audio to the browser vendor; the earlier desk page used local dictation instead.

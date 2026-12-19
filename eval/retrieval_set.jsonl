@@ -1,0 +1,26 @@
+{"q":"How soon do I have to tell LaneSure after my car gets damaged?","file":"Policy_Wording_Private_Car_v[45]","phrase":"\\d+ hours"}
+{"q":"What share is taken off the price of a new tyre or tube?","file":"Policy_Wording_Private_Car_v[45]","phrase":"(?i)tyres?"}
+{"q":"Which rate applies to a fibreglass spoiler?","file":"Policy_Wording_Private_Car_v[45]","phrase":"(?i)fibre.?glass"}
+{"q":"At what repair cost is the car written off as a total loss?","file":"Policy_Wording_Private_Car_v[45]","phrase":"(?i)total loss"}
+{"q":"Will engine oil and coolant be reimbursed without an extra cover?","file":"Policy_Wording_Private_Car_v[45]","phrase":"(?i)consumables"}
+{"q":"Is a surveyor visit needed when the garage estimate is large?","file":"Policy_Wording_Private_Car_v[45]","phrase":"(?i)physical survey"}
+{"q":"How many times a year can nil depreciation be claimed?","file":"Addon_Covers","phrase":"(?i)two claims|claims in (a|one) policy year"}
+{"q":"Water entered the engine, what does the engine cover pay for?","file":"Addon_Covers","phrase":"(?i)engine protect|water"}
+{"q":"Who is allowed to sanction a payment of two lakh rupees?","file":"04_Claims_Desk_SOP","phrase":"(?i)claims manager approves|executive approves"}
+{"q":"How often should we update a customer while the claim is open?","file":"04_Claims_Desk_SOP","phrase":"(?i)update the customer"}
+{"q":"When must the inspector see the vehicle in person?","file":"05_Surveyor","phrase":"(?i)physical"}
+{"q":"In how many days is a complaint answered?","file":"14_Grievance","phrase":"(?i)\\d+ (working )?days"}
+{"q":"What towing amount do we reimburse outside a metro city?","file":"16_Motor_Claims_Manual","phrase":"(?i)towing"}
+{"q":"Does a loss at night change how the survey is done?","file":"16_Motor_Claims_Manual","phrase":"(?i)night"}
+{"q":"What percentage is deducted on metal parts for an older car?","file":"06_Rate_Tables","phrase":"(?i)metal"}
+{"q":"What is the labour rate for painting a panel?","file":"26_Labour_Rate_Card","phrase":"(?i)paint"}
+{"q":"Is garage G-114 on the cashless network list?","file":"07_Network_Garages","phrase":"G-114"}
+{"q":"Which approver handles West-3 flood claims above one lakh?","file":"2026.?44","phrase":"(?i)1,00,000|claims manager"}
+{"q":"Up to what estimate can a collision claim now be assessed on photos?","file":"2026.?43","phrase":"60,000"}
+{"q":"What does the written permission let the named person ask about?","file":"Authorisation_CL-26-0002846","phrase":"(?i)authori"}
+{"q":"What are the new rates in the 2027 rate card addendum?","file":"RC-2027-01","phrase":"."}
+{"q":"What did the surveyor note by hand about the vehicle damage?","file":"field_note","phrase":"."}
+{"q":"At what time does the chat say the accident happened?","file":"chat_screenshot","phrase":"."}
+{"q":"What complaint did the caller raise on the recorded helpline call?","file":"helpline_recording","phrase":"."}
+{"q":"From which date was garage G-114 suspended from cashless repairs?","file":"11_Weekly_Bulletins","phrase":"G-114"}
+{"q":"Which garage was audited and what was found?","file":"22_Garage_Audit","phrase":"."}
