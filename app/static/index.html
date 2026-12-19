@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Claims desk · LaneSure</title>
+<link rel="stylesheet" href="/static/desk.css">
+<script defer src="/static/desk.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#70e3c4"/><path d="M6 27 16 8h4L15 27M21 8l9 19h-9l-1-10z" fill="#102e41"/></svg>LaneSure</strong>
+<span class="badge">Read-only access</span>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div class="tag">Motor insurance</div>
+<h1>Claims desk</h1>
+<p>Ask about a claim, policy cover or settlement.</p>
+</section>
+<form id="signin" method="post" hidden>
+<h2>Demo sign-in</h2>
+<label>Account alias<input id="alias" autocomplete="username" spellcheck="false" required maxlength="32"></label>
+<label>Passphrase<input id="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+<button class="primary" id="loginButton">Sign in →</button>
+<p id="loginStatus" role="status" class="hint"></p>
+</form>
+<div id="desk" hidden>
+<div class="row account"><strong id="identity"></strong><button id="logout">Sign out</button></div>
+<div class="grid">
+<form id="questions" autocomplete="off">
+<h2><span>01</span> Your question</h2>
+
+<label for="question">Question</label>
+<textarea id="question" required rows="4" spellcheck="false" placeholder="How much will LaneSure pay on my claim?"></textarea>
+<div class="row">
+<button type="button" id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><b>Dictate</b></button>
+<button class="primary" id="ask">Ask question <span aria-hidden="true">→</span></button>
+</div>
+<p class="hint" id="voice" role="status"></p>
+<p class="hint">Review before sending. Ctrl or ⌘ + Enter submits.</p>
+</form>
+<section class="result" aria-labelledby="heading">
+<h2 id="heading"><span>02</span> Answer</h2>
+<div id="status" role="status">Ready for a question</div>
+<div id="empty">
+<svg viewBox="0 0 100 80" width="100" aria-hidden="true"><circle cx="50" cy="40" r="40" fill="#e4f6f1"/><g stroke="#11695f" stroke-width="2.5" stroke-linejoin="round" fill="white"><path d="M40 33h39v22h-6v8l-10-8H40z" fill="#91dec9"/><path d="M20 17h45v29H40L28 56V46h-8z"/><path d="M30 28h25M30 35h16"/></g></svg>
+<h3>Your answer will appear here</h3>
+<p>Sources will be listed below the answer so you can check the details.</p>
+</div>
+<div id="reply" hidden>
+<p id="answer"></p>
+<button id="speak">Read aloud</button>
+<p id="audio" role="status" class="hint"></p>
+<h3>Sources</h3><ol id="sources"></ol>
+</div>
+</section>
+</div>
+<footer><span>Use a private space for voice and playback.</span><button id="clear">Clear question</button></footer>
+</div>
+</main>
+</body></html>

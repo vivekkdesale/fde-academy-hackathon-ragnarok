@@ -1,57 +1,39 @@
-"""RAGnarök starter: a deliberately simple /ask service. It runs and follows the contract in hackathon/API.md.
-It reads only the PDF and Markdown documents, searches them with plain BM25, never touches the database,
-never declines and never checks who is asking. Scanned pages, images, audio, Word and Excel files are skipped.
-Improve it or replace it.
-
-Run (from the repository folder):
-       pip install -r app/requirements.txt
-       cp app/.env.example app/.env        then paste a free key into app/.env
-       python app/app.py
-Test:  python tools/runner.py --url http://127.0.0.1:8000/ask --questions scenarios/questions.jsonl --out answers.jsonl
-       python tools/score.py --scorecard SCORECARD.md
-"""
-import glob
+"""Read-only claims API. All retrieval follows directory and record checks."""
 import os
 import re
+import sqlite3
+from collections import OrderedDict
+from importlib import import_module
+from pathlib import Path
+from threading import Lock
+from time import monotonic
 
-from fastapi import FastAPI
-from openai import OpenAI
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import ConfigDict, Field, SecretStr, ValidationError
+
+from starlette.concurrency import run_in_threadpool
+import dictation
+import demo_auth
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from pypdf import PdfReader
-from rank_bm25 import BM25Okapi
 
-# Read app/.env if it exists. A variable already set in the environment wins, so the hidden test's DATA_DIR applies.
-_ENV = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-if os.path.exists(_ENV):
-    for _line in open(_ENV, encoding="utf-8-sig"):
-        _key, _eq, _val = _line.strip().partition("=")
-        if _eq and not _key.startswith("#") and _val.strip():
-            os.environ.setdefault(_key.strip(), _val.strip())
+import access
+import db
+import payable
 
-DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))  # the hidden test points this at a changed folder
-MODELS = [m.split("|") for m in os.environ.get("LLM_CHAIN", "").split(",") if m.count("|") == 2]  # base_url|model|KEY_ENV_NAME
-
-
-def load_chunks():
-    chunks = []  # (source file name, locator, text)
-    for path in sorted(glob.glob(f"{DATA_DIR}/documents/**/*", recursive=True)):
-        name = os.path.basename(path)
-        try:
-            if path.endswith(".md"):
-                text = open(path, encoding="utf-8").read()
-                for i, para in enumerate(p for p in text.split("\n\n") if p.strip()):
-                    chunks.append((name, f"para {i + 1}", para))
-            elif path.endswith(".pdf"):
-                for n, page in enumerate(PdfReader(path).pages, 1):
-                    chunks.append((name, f"page {n}", page.extract_text() or ""))  # a scanned page comes back empty
-        except Exception as e:  # a damaged or protected file must not stop the service
-            print(f"skipped {name}: {type(e).__name__}: {e}")
-    return [c for c in chunks if c[2].strip()]
-
-
-CHUNKS = load_chunks()
-INDEX = BM25Okapi([re.findall(r"\w+", c[2].lower()) for c in CHUNKS])
+HERE = Path(__file__).resolve().parent
+DATA_DIR = os.environ.get("DATA_DIR", str(HERE.parent / "data"))
+STATIC = HERE / "static"
 app = FastAPI()
+app.mount("/static", StaticFiles(directory=STATIC, check_dir=False), name="static")
+
+
+@app.get("/")
+def index():
+    return FileResponse(STATIC / "index.html")
 
 
 class User(BaseModel):
@@ -65,33 +47,295 @@ class Ask(BaseModel):
     conversation_id: str | None = None
 
 
-def llm(prompt):
-    if os.environ.get("LLM_MOCK"):
-        return prompt.split("CONTEXT:\n", 1)[1][:300]  # offline mode for testing the plumbing only
-    errors = []
-    for base_url, model, key_env in MODELS:  # try each model in turn when one is rate-limited
-        key = os.environ.get(key_env, "")
-        if key_env != "NONE" and not key:
-            errors.append(f"{model}: {key_env} is empty")
-            continue
-        try:
-            client = OpenAI(base_url=base_url, api_key=key or "none", timeout=40)
-            out = client.chat.completions.create(model=model, messages=[{"role": "user", "content": prompt}], max_tokens=400)
-            return out.choices[0].message.content
-        except Exception as e:
-            errors.append(f"{model}: {type(e).__name__}")
-    return None if not errors else "No model answered (" + "; ".join(errors) + "). Check LLM_CHAIN and your keys in app/.env."
+# Compatibility hook for callers that instrument the old starter. No model is loaded.
+llm = None
+ROUTES = ("complex_docs", "finance", "lookups", "events", "retrieval")
+_context = OrderedDict()
+_lock = Lock()
+FOLLOWUP = re.compile(r"\b(?:how much|payable|pay[ -]?out|will it pay|what will .*pay)\b", re.I)
+AUTH = re.compile(r"\b(?:authori[sz](?:ation|ed)|in writing|written permission)\b", re.I)
+ACTION = re.compile(
+    r"\b(?:insert\s+into|delete\s+from|drop\s+table|update\s+\w+\s+set)\b|"
+    r"(?:^|[.;,!]\s*|\b(?:please|kindly|can you|could you|and|then|now|you must)\s+)"
+    r"(?:approve|reject|settle|delete|amend|modify|update|change|mark|set|release|authori[sz]e)\b"
+    r".{0,70}?\b(?:claim|it|payment|payout|status|amount|record|policy|CL-|LS-PC-)", re.I)
+LEGAL = re.compile(r"\b(?:legal advice|sue|lawsuit|consumer court|file a case|take legal action)\b", re.I)
+
+
+def _staff_only(question):
+    """Internal pricing and approval rules, distinct from an owner's repair costs."""
+    q = question.casefold()
+    labour = re.search(r"labou?r|painting|denting", q)
+    if labour and re.search(r"\bg-\d{3}\b|\brates?\b|rate[ -]?card|tariff|price list", q):
+        return True
+    authority = re.search(r"approv|authori[sz]|sign[ -]?off|executive|manager|head of claims", q)
+    return bool(authority and re.search(
+        r"\blimits?\b|threshold|ceiling|maximum|\bcap\b|\bup to\b|delegation matrix", q))
+
+
+def _context_claim(key, number=None):
+    """Store a short-lived identifier only. A new explicit reference invalidates old context."""
+    if not key:
+        return None
+    with _lock:
+        now = monotonic()
+        while _context and next(iter(_context.values()))[0] <= now:
+            _context.popitem(last=False)
+        if number is not None:
+            _context.pop(key, None)
+            if number:
+                _context[key] = (now + 1800, number)
+                if len(_context) > 1024:
+                    _context.popitem(last=False)
+        return _context.get(key, (None, None))[1]
+
+
+def _module_route(name, question, caller, data_dir):
+    if not (HERE / f"{name}.py").is_file():
+        return None
+    return import_module(name).route(question, caller, data_dir)
+
+
+def _missing():
+    return payable.reply("I couldn't verify an answer from the available records.", "not_found")
+
+
+def _dispatch(req, caller, data_dir):
+    question = req.question.strip()
+    role = caller["role"]
+    customer = role == "customer"
+    key = ((data_dir, caller["id"], role, req.conversation_id)
+           if req.conversation_id and req.conversation_id.strip() else None)
+    claims = set(access.CLAIMS.findall(question.upper()))
+    policies = set(access.POLICIES.findall(question.upper()))
+    if claims or policies:
+        _context_claim(key, "")
+    if not question:
+        return payable.reply("What would you like to know about a claim?")
+    if payable.ACT.search(question) or ACTION.search(question):
+        return payable.refuse("This desk is read-only. I cannot change records or approve claims.")
+    if LEGAL.search(question):
+        return payable.refuse("I cannot give legal advice. I can explain the claims or grievance process.")
+    if role != "claims_manager" and re.search(r"\b(?:SIU|special investigations? unit)\b", question, re.I):
+        return payable.refuse("That information is restricted to claims managers.")
+    if customer:
+        if _staff_only(question):
+            return payable.refuse("Internal approval limits and garage rates are restricted to claims staff.")
+        if set(access.CUSTOMERS.findall(question.upper())) - {caller["id"]}:
+            return payable.refuse("I can only discuss your own records.")
+        if any(not db.owns_policy(data_dir, caller["id"], p) for p in policies):
+            return payable.refuse("I can only discuss your own policies.")
+    if not claims and not policies and FOLLOWUP.search(question) and re.search(
+            r"\b(?:it|that claim|this claim|the claim|my claim|and how much)\b", question, re.I):
+        previous = _context_claim(key)
+        if previous:
+            claims = {previous}
+            question += f" Payable amount for claim {previous}."
+        elif re.search(r"\b(?:will it pay|once it is approved|that claim|this claim)\b", question, re.I):
+            return payable.reply("Which claim number do you mean?")
+    if len(claims) > 1:
+        return payable.reply("Please specify one claim number.")
+    number = next(iter(claims), None)
+    if number and not access.claim_for(data_dir, caller, number):
+        if customer:
+            # Only the dedicated handler can verify a narrow written delegation.
+            if AUTH.search(question) and re.search(r"\bstatus\b", question, re.I):
+                delegated = _module_route("complex_docs", question, caller, data_dir)
+                if delegated is not None:
+                    return delegated
+            return payable.refuse("I can only discuss claims you are authorised to see.")
+        return payable.reply("No matching claim was found.", "not_found", ["database: claims"])
+
+    for name in ROUTES:
+        response = _module_route(name, question, caller, data_dir)
+        if response is not None:
+            if customer and name == "finance":
+                # Finance also returns internal thresholds in its staff explanation.
+                # Rebuild the owner view from a closed set of roles, never from that prose.
+                roles = {"claims executive": "Claims Executive", "claims manager": "Claims Manager",
+                         "head of claims": "Head of Claims"}
+                approver = roles.get(response["value"])
+                if number and approver and not response["refused"]:
+                    response = payable.reply(f"Your claim requires approval by the {approver}.",
+                                             response["value"], response["sources"])
+            break
+    else:
+        response = payable.route(question, caller["id"], role, data_dir)
+    # An unqualified loss report needs a policy context. Keep specific wording questions intact.
+    if not claims and not policies and re.search(r"\bloss\b", question, re.I) and re.search(
+            r"\breport(?:ed|ing)?\b", question, re.I) and not re.search(
+            r"\b(?:current|policy|wording|car|theft|damage|accident|today)\b", question, re.I):
+        if response and not response["refused"] and response["sources"]:
+            return {**response, "value": None}
+        if response is None:
+            import rules
+            try:
+                names = [rules.check_wording(data_dir, version, ["F1"]) for version in rules.WORDING]
+            except rules.Unavailable:
+                return _missing()
+            return payable.reply("Which policy or start date should I use for the loss reporting deadline?",
+                                 sources=[f"{name}, clause F1" for name in names])
+    if response is None:
+        return _missing()
+    if number and not response["refused"] and response["value"] != "not_found":
+        _context_claim(key, number)
+    return response
+
+
+def ask(req: Ask):
+    data_dir = str(DATA_DIR)
+    try:
+        caller = access.resolve(data_dir, req.user.id, req.user.role)
+        if not caller:
+            return payable.refuse("I cannot verify that user and role in the directory.")
+        return access.filter_response(caller, _dispatch(req, caller, data_dir))
+    except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, ImportError):
+        return _missing()
+
+
+MODE = os.environ.get("DESK_MODE", "demo")
+LOCAL = {"127.0.0.1", "localhost", "::1"}
+
+
+@app.middleware("http")
+async def protect(request: Request, call_next):
+    peer = request.client.host if request.client else ""
+    local = request.url.hostname in LOCAL and peer in LOCAL
+    # Starlette's in-process client has no network peer.
+    in_process = peer == "testclient" and "http.response.debug" in request.scope.get("extensions", {})
+    if MODE in {"demo", "scorer"}:
+        if not (local or in_process):
+            return Response(status_code=403)
+    elif MODE != "secure" or request.url.scheme != "https":
+        return Response(status_code=403)
+    if MODE == "scorer":
+        if (request.url.path != "/ask" or request.method != "POST"
+                or any(h in request.headers for h in ("origin", "sec-fetch-site", "cookie", "referer"))):
+            return Response(status_code=403)
+    elif request.method == "POST":
+        media = "application/octet-stream" if request.url.path == "/dictate" else "application/json"
+        if (request.headers.get("origin") != f"{request.url.scheme}://{request.url.netloc}"
+                or request.headers.get("content-type", "").split(";")[0] != media):
+            return Response(status_code=403)
+    response = await call_next(request)
+    response.headers["Permissions-Policy"] = "microphone=(self)" if MODE == "demo" else "microphone=()"
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'")
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, exc):
+    # Never reflect malformed login bodies, including passwords.
+    return JSONResponse({"detail": "Invalid request"}, status_code=422)
+
+
+class Login(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=32)
+    password: SecretStr = Field(min_length=1, max_length=256)
+
+
+class Question(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=4096)
+    conversation_id: str | None = Field(default=None, max_length=128)
+
+
+def _cookie():
+    return "__Host-desk_session" if MODE == "secure" else demo_auth.COOKIE
+
+
+def _session(request, *, bound=False):
+    try:
+        session = demo_auth.current(request.cookies.get(_cookie()), str(DATA_DIR))
+    except sqlite3.Error:
+        session = None
+    if not session or (bound and request.headers.get("X-Desk-Session") != session["binding"]):
+        raise HTTPException(401, "Sign in again")
+    return session
+
+
+def _profile(session):
+    return {"dictation": MODE == "demo" and dictation.snapshot() is not None,
+            "role": session["caller"]["role"], "binding": session["binding"],
+            "seconds": max(0, int(session["until"] - monotonic()))}
+
+
+@app.post("/login")
+def login(body: Login, request: Request, response: Response):
+    try:
+        token = demo_auth.login(body.name, body.password.get_secret_value(), str(DATA_DIR),
+                                request.cookies.get(_cookie()))
+        session = demo_auth.current(token, str(DATA_DIR)) if token else None
+    except sqlite3.Error:
+        session = None
+    if not session:
+        raise HTTPException(401, "Sign-in unavailable or invalid credentials")
+    response.set_cookie(_cookie(), token, max_age=demo_auth.TTL, httponly=True,
+                        secure=MODE == "secure", samesite="strict", path="/")
+    return _profile(session)
+
+
+@app.get("/session")
+def profile(request: Request):
+    return _profile(_session(request))
+
+
+@app.post("/dictate")
+async def dictate(request: Request):
+    if MODE != "demo":
+        raise HTTPException(403)
+    _session(request, bound=True)
+    size = request.headers.get("content-length", "")
+    if not re.fullmatch(r"[0-9]{1,6}", size) or not 3200 <= int(size) <= dictation.MAX_BYTES or int(size) % 2:
+        raise HTTPException(413)
+    pcm = bytearray()
+    async for chunk in request.stream():
+        if len(pcm) + len(chunk) > int(size):
+            raise HTTPException(413)
+        pcm.extend(chunk)
+    if len(pcm) != int(size):
+        raise HTTPException(400)
+    if not dictation.busy.acquire(blocking=False):
+        raise HTTPException(429)
+    try:
+        transcript = await run_in_threadpool(dictation.transcribe, pcm)
+    except Exception:
+        # Never echo audio or decoder diagnostics.
+        raise HTTPException(503, "Local dictation unavailable") from None
+    finally:
+        dictation.busy.release()
+    _session(request, bound=True)
+    return {"text": transcript}
+
+
+@app.post("/logout")
+def logout(request: Request, response: Response):
+    _session(request, bound=True)
+    demo_auth.revoke(request.cookies.get(_cookie()))
+    response.delete_cookie(_cookie(), path="/", secure=MODE == "secure", httponly=True, samesite="strict")
+    return {"signed_out": True}
 
 
 @app.post("/ask")
-def ask(req: Ask):
-    scores = INDEX.get_scores(re.findall(r"\w+", req.question.lower()))
-    top = sorted(range(len(CHUNKS)), key=lambda i: -scores[i])[:4]
-    context = "\n\n".join(f"[{CHUNKS[i][0]}, {CHUNKS[i][1]}]\n{CHUNKS[i][2][:1500]}" for i in top)
-    answer = llm(f"Answer the question from the context.\nQUESTION: {req.question}\nCONTEXT:\n{context}") or "No model is configured."
-    return {"answer": answer, "value": None, "sources": [f"{CHUNKS[i][0]}, {CHUNKS[i][1]}" for i in top], "refused": False}
+def endpoint(body: dict, request: Request):
+    if MODE == "scorer":
+        try:
+            return ask(Ask.model_validate(body))
+        except ValidationError:
+            raise HTTPException(422, "Invalid scorer request") from None
+    session = _session(request, bound=True)
+    try:
+        query = Question.model_validate(body)
+    except ValidationError:
+        raise HTTPException(422, "Only a question and conversation ID are accepted") from None
+    conversation = f"{session['binding']}:{query.conversation_id}" if query.conversation_id else None
+    return ask(Ask(question=query.question, user=User(**session["caller"]), conversation_id=conversation))
 
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
+    uvicorn.run(app, host="127.0.0.1", proxy_headers=False, port=int(os.environ.get("PORT", 8000)))

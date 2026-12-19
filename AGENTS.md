@@ -47,3 +47,14 @@ Never start implementation without a `APPROVE G4 TASK-...` line in that file.
 No secrets in git, no paid services, no installs, deploys, pushes or destructive commands without approval.
 Report only what you ran. Test states: PASS, FAIL, BLOCKED, NOT_EXECUTED.
 Read and search files with Read, not shell commands. Run `hc send` alone, one command per call.
+
+## Completion policy (human directive, 19 Dec; applies to every phase)
+DONE = planned work executed + deliverables produced + acceptance criteria met + evidence recorded + independent
+verification + required human acceptance. A document, handover, proposed fix, scenario mapping, search summary or
+hypothetical benefit is not completion, acceptance, a verified fix, a passed test, research or a result.
+- Task states: NOT_STARTED, IN_PROGRESS, PARTIALLY_COMPLETE, BLOCKED, READY_FOR_REVIEW, CHANGES_REQUIRED,
+  READY_FOR_RE_REVIEW, VERIFIED, AWAITING_HUMAN_ACCEPTANCE, COMPLETED, DEFERRED_WITH_HUMAN_APPROVAL.
+- Test states: PASS, FAIL, BLOCKED, NOT_EXECUTED. Scenarios also: MAPPED, IMPLEMENTED, TESTED.
+- No agent accepts its own work. REV re-reviews every fix; a CHANGES_REQUIRED outcome blocks the phase.
+- Only the human approves scope cuts, deferrals, waivers or phase changes. Criteria are never lowered to close a task.
+- A phase goes to the human only with all mandatory work and reviews passed, or each gap listed for their decision.

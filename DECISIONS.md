@@ -1,52 +1,49 @@
-# Decision log
+# Claims desk decision log
 
-All entries are PROPOSED for G3, not approved. No tests have been run yet, so no reason cites a measurement.
+19 December 2026 · Implementation snapshot for committee review
 
-## Decision 1: A rules router and typed handlers, not a free-form agent.
-- **Context:** amounts must be exact, access must hold, and free model quotas are small.
-- **Options:** model agent with tools; plain RAG; rules router with model fallback.
-- **Chosen because:** the owner's earlier plan; it lets database and calculator questions run without a model call.
-- **Trade-off:** more code; unseen wording may miss the rules.
-- **Revisit when:** reworded variants of the scenarios are routed wrongly.
+The owner approved the architecture at G3 (APR-002), accepted the CR-001 corrections under APR-005, extended consumables under APR-006 and authorised parallel implementation under APR-007. These decisions concern scope and design. Independent review, evaluation and human acceptance remain separate. Deployment and publication require explicit approval. See `coordination/APPROVALS.md` and `EVALUATION.md` for their respective records.
 
-## Decision 2: All amounts and dates are computed in Python from values read out of the documents and database.
-- **Context:** R5, and the judges may change the data folder.
-- **Options:** model arithmetic; hard-coded rates; extracted rates plus calculators.
-- **Chosen because:** repeatable, testable to Rs 1, and follows changed rates.
-- **Trade-off:** extraction needs parsers that can break.
-- **Revisit when:** a document layout cannot be parsed reliably.
+## 1. Route by the decision the caller needs
 
-## Decision 3: SQLite is opened read-only with fixed queries that carry the user's scope.
-- **Context:** R2, R3, and planted instructions in free text.
-- **Options:** text-to-SQL; fixed parameterised queries; filtering results afterwards.
-- **Chosen because:** another customer's row is never fetched and nothing can be written.
-- **Trade-off:** a new kind of count needs a new query.
-- **Revisit when:** judges' variants need queries the fixed set lacks.
+The desk must distinguish a question about who can approve a payment from an instruction to approve it. A free-form agent would have to infer that boundary on every request. Instead, `app/app.py` validates the caller and dispatches in order to complex documents, finance, lookups, dated events, clause retrieval and finally the payable handler. Handlers return an answer, value, sources and refusal flag. Missing evidence yields `not_found` and clarification uses a null value.
 
-## Decision 4: Metadata filters first, then BM25 and bge-small merged by rank fusion.
-- **Context:** stale, proposed, draft and other-insurer texts look like valid rules.
-- **Options:** BM25 only; vectors only; filtered hybrid.
-- **Chosen because:** the owner's earlier plan; filters remove invalid texts and embeddings help reworded questions (F5).
-- **Trade-off:** larger image and memory use.
-- **Revisit when:** the host cannot load the model, or BM25 alone scores the same.
+Order matters. A broad match can intercept a more specific request. Test mixed intents and unseen paraphrases, especially where an informational question resembles an action. Some parser and import failures also produce a missing answer, so an evaluation miss warrants checking dependency health.
 
-## Decision 7: Access is decided in code by a file-by-file table that denies by default.
-- **Context:** R2; some customer answers need one internal section (F5 cites Manual 3.4).
-- **Options:** let the model judge; folder-level access; explicit table by file and section.
-- **Chosen because:** it can be tested, and a new or unlisted file is not exposed.
-- **Trade-off:** a new file stays hidden until it is added to the table.
-- **Revisit when:** a valid question is refused or a judge's data adds files.
+## 2. Keep authority separate from the question
 
-## Decision 5: Gemini free tier first, then OpenRouter free models; no Groq.
-- **Context:** free tiers only (R8).
-- **Options:** Gemini then OpenRouter; Groq; local model only.
-- **Chosen because:** the owner's stated choice; speech-to-text runs locally.
-- **Trade-off:** OpenRouter allows 50 requests a day without credit; Gemini's unpaid tier may use prompts (data is fictional).
-- **Revisit when:** quota errors appear in the evaluation run.
+`app/access.py` resolves the supplied identity and role against the directory. `app/db.py` opens SQLite in read-only mode and uses fixed, parameterised queries. This limits query flexibility but keeps free text out of SQL. Customers normally see their own records. A separate handler checks narrow written delegation for status. Executives receive masked contact details and no fraud flag. Managers have broader access. Surveyor and Head of Claims can be mentioned as business actors without granting API roles.
 
-## Decision 6: Scans, images and audio are read once and cached by file hash.
-- **Context:** vision calls use quota and add latency.
-- **Options:** read at question time; hand-typed text; hash cache.
-- **Chosen because:** repeat runs cost nothing and changed files are still read again.
-- **Trade-off:** a changed scan at test time needs a working model or local OCR.
-- **Revisit when:** OCR misreads a deciding figure.
+Directory matching cannot prove who submitted an ID. A real deployment needs authenticated identity. Explicit document handlers also require review whenever a new source is introduced. There is no universal file and section permission table. Protected SIU evidence remains unavailable even to a manager. Other roles are refused (`app/complex_docs.py`, `app/evidence.py`).
+
+## 3. Calculate the amount from the underlying records
+
+`app/calc.py`, `app/rules.py` and `app/finance.py` combine policy dates, repair items, applicable wording and workbook rates under `DATA_DIR`. Python applies completed vehicle age, material depreciation, deductibles and rupee rounding. The gross repair estimate includes consumables for the total-loss test. In a repair calculation the CON add-on determines whether consumables enter the payable amount. Labour remains separate from depreciated parts.
+
+This makes a changed part price or rate testable independently of question phrasing. It also couples extraction to workbook headers and clause formats. The payable calculator explicitly rejects v5 starts from 15 December 2026. Reading a v5 clause does not establish support for a v5 payment.
+
+## 4. Retrieve within the governing document
+
+`app/retrieval.py` selects named sources, parses clauses and uses BM25 with topic aliases for selected questions. Several routes require an expected clause in the top five before extracting a fact. This narrows the risk of quoting a similar draft or another insurer's rule. It also means a new clause number, unfamiliar synonym or changed layout can defeat the handler.
+
+The approved design discussed embedding search and rank fusion. The current implementation uses lexical retrieval and targeted parsing. It has no general semantic fallback. Measure recall at 1 and 5 separately from answer correctness on paraphrases and changed documents before deciding whether an embedding model justifies its memory and startup cost.
+
+## 5. Explain conflicts that change the answer
+
+A circular can replace an operational SOP limit while the policy wording still says something different. For applicable collision surveys from 14 December, Circular 2026/43 permits photographs up to ₹60,000. The response also states the ₹50,000 figure in F3. `app/events.py` handles collision photo questions. This ruling does not extend the collision threshold to flood claims.
+
+For applicable West-3 flood approvals, Circular 2026/44 shows an executive limit of ₹1,00,000 on the signed image. Its hidden text says ₹1,60,000. The difference would change the approver for ₹1,09,200 to an executive incorrectly. The image requires a Claims Manager. `app/finance.py` checks region and dates before using the extracted thresholds. These figures explain the decision and come from the kit. See `architecture/CHANGE_REQUEST.md` and `architecture/RULINGS.md`.
+
+## 6. Process scans and speech locally
+
+`app/evidence.py` uses RapidOCR and Tesseract for images and CPU int8 faster-whisper tiny.en for English WAV audio. For PDFs with qualifying embedded images the extractor prefers OCR and flags text-layer differences. A process-local cache holds up to 64 entries keyed by format and content hash. Replacing a file changes the key. A restart loses the cache.
+
+Local processing avoids sending documents to a hosted model. A large illustration can be mistaken for a scan, OCR can misread digits and English transcription can miss names or mixed-language speech. The extractor rejects encrypted PDFs, PDFs over 64 pages and WAV recordings over five minutes. The 60-second audio subprocess limit leaves no overhead within the API deadline.
+
+The PM reported a PyAV 19.1.0 incompatibility with the decoder's `metadata_errors` argument and verified 15.1.0 locally. `app/requirements.txt` pins that version alongside faster-whisper 1.2.1. Retest a real WAV in the target Linux image before upgrading either dependency.
+
+## 7. Keep the serving path local and bound conversation state
+
+The current `/ask` path makes no hosted generation call. Gemini free tier followed by OpenRouter free models remains a contingency in the design. A local path avoids API quotas but puts more weight on intent coverage and evidence parsing.
+
+Follow-ups use process memory keyed by data directory, caller ID, role and a supplied conversation ID. This reduces accidental context sharing. Restarts and requests reaching another instance can lose the previous claim. Ask for clarification when context is missing. The Dockerfile prepares an offline speech cache and serves the static desk with the API. Image compatibility, latency and peak memory still require measurement under `architecture/DEPLOYMENT.md`.

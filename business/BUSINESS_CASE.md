@@ -1,6 +1,8 @@
 # Business case: claims-desk assistant for motor own-damage claims
 
-LaneSure General Insurance is fictional and its data is synthetic (`hackathon/START_HERE.md`). Anything marked **ASSUMPTION** is unvalidated: no customer interviews, market research or time studies were done. ROI figures are illustrative, not a forecast, quote or commitment.
+**Decision requested.** Consider a read-only audit before funding a pilot. The Base case loses ₹8.9 lakh over three years. A purchase decision needs evidence that staff will use the assistant and that verified savings exceed costs.
+
+LaneSure is fictional and its [records are synthetic](../hackathon/DATA.md). [Desk research](INDUSTRY_RESEARCH.md) provides context. Customer interviews and operating baselines remain open. APR-005 in the [approval record](../coordination/APPROVALS.md) accepts the ROI calculation while retaining the unvalidated inputs. No financial return has been observed.
 
 ## Problem
 
@@ -21,8 +23,8 @@ All titles, desires, fears and frustrations below are **ASSUMPTION**.
 
 | Role | Wants | Fears | Frustrated by |
 |---|---|---|---|
-| Economic buyer: COO or Head of Claims with budget | Lower cost and leakage per claim | Paying for a tool nobody uses | Unclear payback |
-| Sponsor: Head of Claims | Consistent, defensible settlements | A confident wrong answer | Disputes and escalations |
+| Economic buyer: COO (holds the claims operations budget) | Lower cost and leakage per claim | Paying for a tool nobody uses | Unclear payback |
+| Sponsor: Head of Motor Claims | Consistent, defensible settlements | A confident wrong answer | Disputes and escalations |
 | Technical approver: CIO or IT head | Read-only, low-effort integration | Fragile system, unplanned cost | Messy source files |
 | Risk approver: Compliance, Risk, Information Security | Traceable answers, masked data | Privacy breach, planted instructions | No audit trail |
 
@@ -34,64 +36,50 @@ All titles, desires, fears and frustrations below are **ASSUMPTION**.
 
 No role can approve or change anything through the assistant (`hackathon/API.md`).
 
+## Buying decision and value
+
+The [buying committee](INDUSTRY_RESEARCH.md#8-economic-buyer-and-buying-committee) is a hypothesis. Claims must demonstrate that executives prefer checking cited calculations to their existing lookup process. Managers must be able to correct errors before settlement. IT and Risk can block unsafe access. Finance must validate cash savings and Procurement must confirm costs and terms before the COO considers funding.
+
+The [pilot requirements](PRD.md) link each priority to a workflow, scenario and measure. For example, D1 and B4 test rule selection and payment calculation. Only audited, preventable overpayments count as leakage savings. Correcting underpayments protects customers and can increase payouts. Track that cost separately. E1 tests referral routing. Count reduced lookup time as capacity unless Finance identifies an expense that actually falls.
+
+**Revenue assumption.** The model credits no premium growth, retention uplift or additional sales. Repeat contacts and grievances measure service quality. Vendor subscription pricing is hypothetical and vendor margin remains unknown. See [RQ20 and RQ25](../coordination/REQUIREMENTS_MATRIX.md) for the commercial brief and future scope.
+
 ## KPIs
 
-Targets are **ASSUMPTION** unless a source is given. None has been measured yet.
+Targets are **ASSUMPTION** unless a source is given. Pilot outcomes remain unmeasured. Report kit results separately from operating outcomes.
 
 | KPI | Target | Basis |
 |---|---|---|
 | Payable amount correct | Exact to ₹1 | `coordination/REQUIREMENTS.md`, trace |
-| Deciding clause cited | At least 95% of answers that need one | ASSUMPTION |
+| Correct deciding clause cited | At least 95% of sampled answers requiring one | Proposed pilot minimum. The kit still requires every applicable citation. |
 | Data shown outside the user's role | Zero cases | R2; zero tolerance is ASSUMPTION |
 | Response time | Within 60 seconds | `hackathon/API.md` |
 | Scenario points | Report achieved out of 114 | `hackathon/SCENARIOS.md` |
 | Staff minutes saved per claim | 15 | ASSUMPTION |
 | Payment error rate, disputes, grievances | Lower than pilot baseline | ASSUMPTION |
 
-## ROI (illustrative)
+## ROI (summary; all inputs ASSUMPTION)
 
-Annual benefit = claims x (minutes saved / 60) x hourly staff cost, plus claims x average payout x leakage avoided. Net = benefit minus running cost. All inputs are **ASSUMPTION**.
+The [commercial model](../gtm/COMMERCIAL_OPPORTUNITY.md) assumes 10,000 annual claims averaging ₹30,000 in Base. It assumes 0.5% avoidable leakage, 15 minutes saved per adopted claim at ₹500/hour, 30% of time value converted to cash, 60% adoption and 50% first-year ramp-up. Pilot and implementation cost ₹4 lakh and ₹15 lakh respectively, plus ₹6 lakh annually for infrastructure, support and rule upkeep. All are illustrative.
 
-| Input | Low | Base | High |
-|---|---|---|---|
-| Claims per year | 5,000 | 10,000 | 20,000 |
-| Staff minutes saved per claim | 8 | 15 | 20 |
-| Loaded staff cost per hour | ₹400 | ₹500 | ₹600 |
-| Average payout per claim | ₹25,000 | ₹30,000 | ₹35,000 |
-| Leakage avoided, share of payouts | 0.2% | 0.5% | 1.0% |
-| Running cost per year (production) | ₹8 lakh | ₹6 lakh | ₹5 lakh |
-| One-time integration cost | ₹20 lakh | ₹15 lakh | ₹12 lakh |
+**On these assumptions the product does not recover its cost in three years in the Low, no-leakage or Base cases. Only the High case does.**
 
-| Result (calculated from the inputs) | Low | Base | High |
-|---|---|---|---|
-| Value of staff time | ₹2.7 lakh | ₹12.5 lakh | ₹40 lakh |
-| Leakage avoided | ₹2.5 lakh | ₹15 lakh | ₹70 lakh |
-| Net per year | -₹2.8 lakh | ₹21.5 lakh | ₹105 lakh |
-| Payback on one-time cost | None | about 8 months | about 1 month |
-| Three-year net, undiscounted | -₹28.5 lakh | ₹49.5 lakh | ₹303 lakh |
+| ₹ lakh, undiscounted, before tax | Low | No leakage | Base | High |
+|---|---|---|---|---|
+| Year 1 net | -33.6 | -23.9 | -19.4 | 30.4 |
+| **Three-year net** | **-47.6** | **-31.4** | **-8.9** | **164.4** |
+| Payback | Never | Never | About 4.7 years | Within year 1 |
 
-**Sensitivity:** one input moved to its Low or High value, others at Base (net per year, ₹ lakh).
-
-| Input | At Low | At High |
-|---|---|---|
-| Claims per year | 7.8 | 49.0 |
-| Leakage avoided | 12.5 | 36.5 |
-| Minutes saved | 15.7 | 25.7 |
-| Average payout | 19.0 | 24.0 |
-| Staff cost per hour | 19.0 | 24.0 |
-| Running cost | 19.5 | 22.5 |
-
-- Claim volume and leakage matter most, so measure them first.
-- At Base values, benefit covers running cost from about 2,200 claims a year; this excludes the one-time cost.
-- With no leakage benefit at all, Base net is ₹6.5 lakh a year.
-- Saved time is capacity, not cash, unless it reduces overtime, outsourcing or hiring.
+- **Sensitivity (Base three-year net, one input changed):** claims a year of 5,000 to 20,000 gives -22.9 to 19.3; leakage of 0.2% to 1.0% gives -22.4 to 13.6; adoption of 40% to 80% gives -18.3 to 0.5.
+- **Break-even, other inputs at Base:** about 13,200 claims a year, or about 0.70% avoidable leakage. No evidence supports either.
+- With other Base inputs fixed, annual realised benefit must exceed ₹14.8 lakh for positive three-year net. The model estimates ₹11.3 lakh. Meeting the adoption assumption alone cannot justify purchase.
 
 ## Proposed pilot (ASSUMPTION, not an offer)
 
-1. Six to eight weeks, one region, claims executives and managers first; customers only after privacy review.
-2. Two weeks of baseline: minutes per query, payment error rate, disputes.
-3. Run beside the current process; a person still checks and approves every amount.
-4. Continue only if sampled amounts and citations meet target, no privacy breach occurs, and measured benefit supports the Base case.
+1. Audit past claims with authorised read-only access. Recalculate a sample independently. Proceed only if observed volume and preventable leakage support the [commercial thresholds](../gtm/COMMERCIAL_OPPORTUNITY.md).
+2. Run a staff-only pilot in one region for six to eight weeks, including two baseline weeks. Compare minutes per query and per claim, payment errors, repeat contacts and disputes across comparable cases.
+3. Keep human approval on every amount. Review overrides and missed referrals weekly. Pause on disclosure. Require separate privacy review before any customer-facing use.
+4. Require exact sampled amounts, the citation minimum, zero privacy breaches and positive projected three-year net from measured inputs. Investigate worsening customer outcomes before any expansion. The buyer, budget, willingness to adopt and customer experience still require interviews.
 
 ## Main risks
 

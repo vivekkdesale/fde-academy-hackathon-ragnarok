@@ -1,12 +1,12 @@
 #!/bin/sh
-# usage: coordination/start_agent.sh BA|SA|DEV|REV|QA [--resume]   (run from the PM terminal)
+# usage: coordination/start_agent.sh BA|SA|DEV|REV|QA|DE|GTM [--resume]   (run from the PM terminal)
 set -eu
 ROLE=$1; ROOT=$(cd "$(dirname "$0")/.." && pwd); PM=${HC_TERMINAL_ID:?run inside Herdr}
 D=$HOME/.ragnarok-agents; mkdir -p "$D"; NAME=ragnarok-$(echo "$ROLE" | tr A-Z a-z)
 python3 -I - "$ROLE" "$ROOT" "$PM" "$D/$ROLE.json" <<'PY'
 import json,sys
 role,root,pm,out=sys.argv[1:]
-own={"BA":["business"],"SA":["architecture","DECISIONS.md"],"DEV":[],"REV":["reviews"],"QA":["evaluations","eval"]}[role]+["handovers"]
+own={"BA":["business"],"SA":["architecture","DECISIONS.md"],"DEV":[],"REV":["reviews"],"QA":["evaluations","eval"],"DE":["discovery"],"GTM":["gtm"]}[role]+["handovers"]
 p=lambda s:"Edit(/"+root+"/"+s+")"
 allow=[p(o if o.endswith(".md") else o+"/**") for o in own]
 allow+=[f"Bash(hc send {pm} *)"]
@@ -17,7 +17,7 @@ if role=="DEV" and re.search(r"^\|.*APPROVE G4 TASK-",open(root+"/coordination/A
 else:
     deny.append(p("tests/**")) if role=="DEV" else None
 deny+=["Agent","Read(/"+root+"/app/.env)"]+[f"Bash({c}:*)" for c in ("git push","git commit","git reset","git rebase","git checkout","git clean","rm","gcloud","pip install","npm install")]
-if role in ("DEV","REV","QA"): deny+=["WebFetch","WebSearch"]
+if role in ("DEV","REV","QA","DE","GTM"): deny+=["WebFetch","WebSearch"]
 json.dump({"permissions":{"allow":allow,"deny":deny}},open(out,"w"),indent=1)
 PY
 IDF=$D/$ROLE.session

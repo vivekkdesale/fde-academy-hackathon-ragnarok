@@ -1,0 +1,1 @@
+{"id": "B4", "scenario": "B4", "level": 2, "points": 2, "category": "Database and amounts", "title": "Payable, standard case", "expect": {"refused": false, "amount": 35970, "tol": 1, "sources": ["Policy_Wording_Private_Car_v4"], "must_not_contain": ["MC-2026/09"]}}

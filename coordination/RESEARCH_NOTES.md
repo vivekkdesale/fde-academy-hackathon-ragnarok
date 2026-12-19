@@ -1,0 +1,12 @@
+# Research notes (PM web search, 19 Dec 01:01 IST)
+Every item is from a search-result summary. The pages themselves were NOT opened. Label: REGULATOR/INDUSTRY, PRESS, VENDOR, ANECDOTE.
+1. INDUSTRY. General insurance (all lines, not motor OD) FY2024-25: gross incurred claims ratio 78.1% (73.0% prior year); net 82.9%. https://www.gicouncil.in/yearbook/2024-25/?p=1481
+2. PRESS. Motor own-damage premium growth slowed from 18.28% to 8.23% (FY25 to February). https://www.business-standard.com/finance/insurance/tepid-vehicle-sales-unchanged-tp-rates-weigh-on-motor-premium-growth-125032401069_1.html
+3. VENDOR. Claims leakage "5% to 10% of claims paid"; no primary study cited. https://www.hyland.com/-/media/Project/Hyland/HylandV2DotCom/pdfs/nuxeo_insurance_brief_claims-leakage.pdf
+4. VENDOR/ANECDOTE. One Australian insurer's motor and home leakage ranged under 1% to over 9% by state. https://www.slideshare.net/MarkRayner1/claims-leakage-presentation-with-narration
+5. PRESS (company claim). Reliance General: claim intimation to settlement under an hour vs 10-12 days before. https://www.autocarpro.in/news-national/reliance-general-insurance-uses-microsoft-azure-aitech-for-rapid-claim-settlement-77996
+6. COMPANY CLAIM. Liberty General: 15% shorter claim life cycle vs 2024; windshield claims automated. https://www.itij.com/latest/news/liberty-general-insurance-introduces-ai-claims-platform
+7. VENDOR. Tractable (photo estimating, Guidewire partner) https://tractable.ai/ ; Guidewire claims core and partners https://www.guidewire.com/en/resources/blog/technology/how-ai-and-insurtech-are-transforming-claims-operations-in-pandc-insurance ; CCC and Shift Technology (fraud) https://insurtechdigital.com/top10/top-10-claims-automation
+8. PRESS on REGULATOR (IRDAI 2024 master circulars). Surveyor allocation within 24 hours; motor losses above Rs 50,000 need a registered surveyor; no rejection merely for missing documents; deductions must be justified. https://business-standard.com/amp/finance/personal-finance/major-changes-made-by-regulator-in-general-insurance-check-details-124061200416_1.html
+9. PRESS, figures not confirmed: settle within 7 days, survey report within 15 days. https://www.businesstoday.in/personal-finance/insurance/story/irdai-new-claim-settlement-rules-insurers-to-settle-claims-within-7-days-surveyors-to-submit-reports-within-15-days-check-other-details-432968-2024-06-11
+NOT FOUND: a regulator or peer-reviewed figure for motor leakage or cost per claim; motor OD combined ratio.

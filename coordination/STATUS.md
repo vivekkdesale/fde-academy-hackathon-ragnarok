@@ -1,8 +1,31 @@
-# Status (19 Dec 2026, 00:56 IST)
-PM t1j. BA, SA, DEV, QA idle; ARCH-001 passed re-review with observations (round 1); agents idle. Live view: `hc ls --table`.
-- APR-001 approved. Local git repo built on origin/main (03cb4ea); NOT pushed since. .venv (Python 3.12) ready.
-- Baseline: starter scores 2 of 110 with no model (evaluations/BASELINE_SCORECARD.md).
-- BC-001 (business case) delivered, awaits G1. ARCH-001 draft delivered, awaits G3.
-- AGENTS.md differs from the pushed copy and is left uncommitted until APR-002 is decided.
-- APR-002 open. No implementation authorized.
-- Agents hit shell permission prompts twice (BA, SA); the PM declined both and limited them to the Read tool.
+# Status (19 Dec 2026, 01:03 IST)
+## 05:08 APR-007 parallel batch supersedes prior holds
+See APPROVALS.md. PM t1v assigns exclusive files via Herdr. B4 corrections applied, verification underway. Code work per BACKLOG_45 tasks 002–008 and regression 011. No paid services, publication, deployment or submission.
+## APR-006 | TASK-001 IN_PROGRESS
+Consumables extension approved for B4. Fix and independently retest, then stop for acceptance. No TASK-002.
+## 05:02 IST | TASK-001 CHANGES_REQUIRED
+See TASK-001_RESULTS.md. Official B4 PASS 2/2 local, REV PASS after round 1, QA CHANGES_REQUIRED for CON outside HANDOFF scope. Stop pending human ruling. No TASK-002, deploy or push. Form UNKNOWN. Phase 1 open. Future frontend must be tested using headed Playwright.
+## Current update 02:20 IST, APR-005 supersedes prior holds for B4 only
+PM t1v. DEV t1z assigned TASK-001 only. IN_PROGRESS. See APPROVALS.md. No TASK-002, push or deployment. Phase 1 remains open. Repository form UNKNOWN. Historical records below.
+- Approved: APR-001 (G0, G2); APR-002 (G4 TASK-001, G3, push). See coordination/APPROVALS.md.
+- Phase 1 discovery running (brief received after APR-002). DEV PAUSED by the human's choice until G0 is re-confirmed;
+  partial TASK-001 code in app/, untested, uncommitted.
+- Eight agents: PM, BA, SA, DEV, REV, QA, DE, GTM. Live view: hc ls --table.
+- Pushed: 5f1497e. Phase 1 files are local only.
+
+## Correction (human directive)
+Phase 1: CHANGES_REQUIRED. G0: pending. DEV: paused; TASK-001 suspended (G3/G4 stay on record). No Phase 2, deploy or push.
+
+- 01:18: closure report written; APR-004 open. Phase 1 CHANGES_REQUIRED, G0 pending, DEV paused.
+
+## 19 Dec 01:21: APR-004
+Phase 1: CONDITIONALLY_APPROVED_WITH_OPEN_ITEMS (not completed). DEV resumed on TASK-001. Form: UNCONFIRMED, human action.
+
+## 19 Dec 01:22: PM stopped (usage limit)
+DEV working on TASK-001; no handover yet; no tests run. Next: DEV handover -> PM runs tests/ -> REV review -> QA runs evaluations/b4 (needs httpx in .venv: not installed, needs approval) -> fixes -> human acceptance. GTM, BA, DE, QA(1) reported; SA, QA(2,3), REV pending. BACKLOG_45.md written. Form UNCONFIRMED.
+
+## DEMO-UI-001 — PM received handovers/HO-DEMO-UI-001-EXT.md
+G4 pending. lanesure-demo-ui.zip staged unopened. Existing app/static/index.html, root route, login/session and dictation overlap. DEV must merge safely after approval, preserve scorer isolation and access controls. External tests used a stand-in. Require independent REV, QA, headed Playwright and real scorer regression before acceptance.
+
+## 19 Dec 08:01: APR-008
+Claude PM resumed. Push, G7 Cloud Run and G4 DEMO-UI-001 approved. Form sent (human). Baseline re-run: 169 tests PASS, scorer 107/110.

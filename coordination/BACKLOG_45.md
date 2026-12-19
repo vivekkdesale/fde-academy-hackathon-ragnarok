@@ -1,0 +1,20 @@
+# Implementation backlog (PM). Efforts are judgement, not measured. All original tasks and scenario allocations are retained. APR-007 authorizes TASK-002–008 and TASK-011; G7/G8/G9 remain separate gates.
+
+**19 Dec 2026, 07:33 IST:** PM run: 169 tests PASS; 53-question API evaluation 107/110 points (43/44 scenarios). E7a fails; D9 is not evaluated by the API scorer. QA and REV review of the latest login/audio corrections remain open.
+
+| Task | Scope | Scenarios | Points | Depends on | Data | Acceptance | Owner | Status | Approval | Effort |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TASK-001 | B4 end to end | B4 | 2 | APR-002, APR-004, APR-005 | database, v4, rate tables | nine checks in PLAN.md 3A | DEV | CHANGES_REQUIRED | APR-006/007; high policy-period finding escalated after review limit; human acceptance pending | 20-30 min |
+| TASK-002 | API contract, roles, masking, refusals, lookups, counts, clarification | B1 B2 C1 C2 C3 C4 C5 C6 F8 | 16 | TASK-001 | database, staff, customers | scorer passes; no out-of-role data | DEV | READY_FOR_RE_REVIEW | APR-007; demo login, per-account throttling and 60s UI timeout implemented; REV/QA re-review pending | 30-45 min |
+| TASK-003 | Calculators: add-ons, total loss, v3/v5, approval limits, labour card | B3 B5 B6 B7 D5 D6 D7 E11 | 24 | TASK-001, TASK-002 | policies, items, SOP, rate and labour sheets | amounts within Rs 1; clause cited | DEV | READY_FOR_REVIEW | APR-007; official scored cases pass, independent review pending | 45-60 min |
+| TASK-004 | Clause index, retrieval, precedence, citations, Hinglish; recall@1 and @5 | A1 A2 A3 A4 D1 D2 D3 E10 F1 F2 F4 F5 F6 | 26 | TASK-002; model key for phrasing | wordings, manual, SOP, FAQ | file and clause in one source; measured recall | DEV | CHANGES_REQUIRED | APR-007; review findings and recall benchmark evidence remain open | 60 min |
+| TASK-005 | Dated events: bulletins and circular chain | D4 F3 F7 | 9 | TASK-004 | bulletins, circulars, garage list | status on a date; F7 cites 2026/43 | DEV | CHANGES_REQUIRED | APR-007; survey-threshold exceptions need independent disposition | 30 min |
+| TASK-006 | Scans, images, protected and unreadable files with integrity checks | D8 E1 E2 E3 E4 E6 E7 E8 E9 | 29 | TASK-003, TASK-004; OCR route; SIU access ruling | scans, images, SIU file | image value wins over text layer; conflicts reported | DEV | BLOCKED | APR-007; E7a blocked without explicitly authorized SIU access; damaged audit remains open | 90 min or more |
+| TASK-007 | Recorded call (audio) | E5 | 4 | transcription tool approval | WAV, grievance policy | date from the recording | DEV | READY_FOR_REVIEW | APR-007; E5 scores with cached offline model; QA repeatability check pending | 30 min |
+| TASK-008 | Voice page for the video | D9 | 4 | TASK-009 | browser speech | spoken question, spoken answer, source on screen | DEV | READY_FOR_RE_REVIEW | APR-007; local offline dictation implemented and synthetic-speech headed check passed; human-spoken D9 video test remains open | 20 min |
+| TASK-009 | Deploy (thin version first), health check, keys as env vars | all | - | TASK-002; cloud account | Dockerfile | public /ask answers within 60 s | DEV + human | BLOCKED | G7 deployment not authorized; public repository risk unresolved | 30 min plus sign-up |
+| TASK-010 | README, PRD, DECISIONS, EVALUATION, SCORECARD, screenshots, video | all | - | TASK-009 | results | kit checklist; video 8-10 min | PM, QA, human | PARTIALLY_COMPLETE | PRD, CXO brief and scorecard exist; form UNKNOWN, video and final package incomplete; G8/G9 not authorized | 60 min plus video |
+| TASK-011 | Regression and unseen-variation tests after each task | all | - | each task | eval sets | no earlier pass lost | QA | IN_PROGRESS | APR-007; PM 169-test pass, QA independent rerun of latest changes pending | 10 min per task |
+
+Coverage check: 45 of 45 scenarios, 114 of 114 points; missing []; duplicated [].
+Order by points and reuse: 001, 002, 009 (thin deploy), 003, 004, 005, 006, 007, 008, 010. No scenario is dropped or deferred.

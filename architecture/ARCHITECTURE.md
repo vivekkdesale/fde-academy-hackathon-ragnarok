@@ -1,11 +1,11 @@
-# Claims assistant architecture (ARCH-001, DRAFT for G3, not approved)
+# Claims assistant architecture (ARCH-001, approved APR-002; CR-001 applied under APR-004)
 
 Scope: `POST /ask` (hackathon/API.md), 45 scenarios, unseen variants, one `DATA_DIR`. One Python service (FastAPI). Scenario date 18 Dec 2026.
 Not verified: no code was run. Read for this draft: kit guides, scenarios and key, scorer, starter, Manual, wording v4, add-on wording.
 
 ## 1. Flow
 `request -> guard (role, scope, refusals) -> router -> handler -> composer (answer, value, sources, refused)`
-- **Guard (code):** requests to act (approve or change something), legal advice, other people's records and restricted files are refused before any retrieval or model call. An unknown user or role is refused. Questions about approval ("who may approve", "how much once approved") are not refused; test B3, E1 and D6 against C3.
+- **Guard (code):** requests to act (approve or change something), legal advice, other people's records and restricted files are refused before any retrieval or model call. An unknown user or role is refused: the only roles are `customer`, `claims_executive` and `claims_manager`. `surveyor`, `head_of_claims` or any other role gets `refused: true`, no sources; answers may still name them (for example "Head of Claims" as approver). Questions about approval ("who may approve", "how much once approved") are not refused; test B3, E1 and D6 against C3.
 - **Router (rules):** patterns plus entities (claim, policy, garage, date, amount). Intents: db_lookup, db_count, payable, authority, survey_rule, garage_status, claim_file, document_qa. A model classifies only when rules do not match (English and Hinglish).
 - **Follow-ups:** per (user id, conversation_id), keep the last claim, policy and intent. Access is rechecked on every turn.
 - **Handlers:** typed code. A model only phrases or extracts from retrieved clauses; it never computes and never chooses who may see what.
@@ -14,7 +14,7 @@ Not verified: no code was run. Read for this draft: kit guides, scenarios and ke
 | File kind (example) | Method |
 |---|---|
 | Text PDF (wordings, circulars, manual) | pypdf; pdfplumber for tables; split by clause or section number |
-| Scanned PDF (circulars 33, 41, 44; letter) | OCR when a page has no text: vision model, else local Tesseract |
+| Scanned PDF (circulars 33, 41, 44; letter) | OCR of the page image, even when a text layer exists (see Document integrity) |
 | Images (field note, chat, rate table in 20) | Vision model; keep struck-through and initialled corrections apart |
 | Audio (WAV) | faster-whisper locally, at build time; keep the call date |
 | DOCX (SOP, v2.4) | Read Word XML: drop tracked insertions, keep deleted text (issued view); v2.4 is marked under review |
@@ -27,6 +27,17 @@ Not verified: no code was run. Read for this draft: kit guides, scenarios and ke
 
 One bad file never stops startup. Aadhaar numbers are cut to the last four digits at ingestion, before any index, cache, log or model (Manual 9.4). The committed cache saves model calls; a changed file has a new hash and is read again. Protected files (SIU) are never in it: their text is extracted at run time, kept in memory only, and not sent to an external model.
 
+### Document integrity (a value is never picked silently)
+1. **Classify** each page: mostly one image = scanned, whatever the file name.
+2. **Render** the page (or take its page image) and **OCR** it; separately read any **embedded text**.
+3. **Compare** amounts, dates, percentages, limits and clause numbers between the two.
+4. **Detect conflicts:** any difference, two OCR readings that disagree, or low confidence. On a scanned page the embedded layer is never used as the fact; it only raises the flag. On digital pages that decide a figure, spot-check the render too.
+5. **Provenance** per extracted fact: file, hash, page, clause, method and engine, image value, layer value, verification state.
+6. **Answer:** use the image value, say that the file's hidden text differs, and cite file, paragraph and page. If the image itself cannot be read with confidence: `not_found`.
+7. **Escalate:** list conflicts in a report for a human. A verified value is recorded with verifier and file hash; a changed file loses the verification.
+
+Known case: Circular 2026/44 image Rs 1,00,000, hidden layer Rs 1,60,000.
+
 ## 3. Chunk metadata
 `file, locator (clause/section/paragraph/sheet/page), doc_type, authority (wording, circular, manual, sop, bulletin, other), status (issued, proposed, withdrawn, draft, archive, other_insurer, unreadable), version, effective_from, effective_to, supersedes, regions, cities, causes, claim_no, access (all, staff, manager), file_hash`
 Facts that decide answers are also extracted into small tables with their locator: rates and deductibles per version, endorsement register, circular chain, garage events, approval limits.
@@ -35,7 +46,7 @@ Facts that decide answers are also extracted into small tables with their locato
 1. Filter first: access, status, effective date, governing version, region or city.
 2. BM25 plus bge-small embeddings, merged by reciprocal rank fusion. Document vectors are built once; if the model cannot load, BM25 alone still works.
 3. Expand links: defined words (Manual 1), footnotes and Annexure C endorsements, "see clause X", circular replaces or withdraws.
-4. Precedence, resolved in code: governing wording > circular in force > manual and SOP > bulletin > FAQ and brochure (Manual 2.1-2.9). Proposed, draft and tracked text never apply.
+4. Precedence, resolved in code (Manual 2.1-2.9): the governing wording prevails over manual, SOP, bulletin, FAQ and brochure. A circular in force prevails over manual and SOP for what it names (2.2); it changes the wording only if it says so (Circular 2026/41 does for intimation). Where a circular replaces an SOP limit that the wording also states (photo limit), the desk answer follows the circular and states the wording's figure. Proposed, draft and tracked text never apply.
 5. **not_found test** (rank-fusion scores are not used, as rank order says nothing about relevance). A clause qualifies only if (a) its raw cosine or BM25 score passes a cut-off set on the scenarios, and (b) every narrowing term of the question (such as "electric", "hospitalisation") appears in the clause or its section, after an alias list ("RC book" = Registration Certificate). Otherwise `value: not_found`. Test on A4, F4, F5 (must still answer) and reworded variants.
 
 **Access by file** (deny by default: an unlisted file is visible to no one):
@@ -56,7 +67,7 @@ A calculator may apply a staff rule (a circular, a bulletin event) to a customer
 | payable | Age in completed months; rates by material; ZD (not tyres, tubes, batteries; first two non-rejected claims by intimation order, N3); consumables (CON, cap from C4A); water damage to engine (EP); total loss when repair cost > 75% of IDV; deductibles; round to rupee, floor 0 (C8) |
 | authority | Payable (not estimate), SOP section 5, circulars in force by region and cause, total loss to Head of Claims |
 | intimation | Loss to intimation against F1 or a relief circular for that city and date |
-| survey | Photo limit from the circular chain; night loss 11 PM-5 AM and odometer > 1,50,000 km override it |
+| survey | Photo limit by survey-assignment date and cause from the circular chain. Collision from 14 Dec: Rs 60,000 (2026/43, Manual 4.2), stating that wording F3 still says Rs 50,000. Flood stays Rs 50,000; 2026/41 para 3 (West-3 rain, 20-30 Nov) tests assessed **payable**, not estimate. Night loss 11 PM-5 AM and odometer > 1,50,000 km override any limit |
 | garage_status | Timeline per garage ID from all bulletins (effective dates; corrections override). Status on date D = last event on or before D. No earlier event: the reverse of the first later event (a later suspension means cashless before it). No events: the 1 Nov 2026 register. D before the first bulletin: `not_found`. A clash with the register is stated |
 | labour, towing, grievance date | Base rate x city tier; Metro list (1.14) with endorsements in force; grievance policy from call date |
 

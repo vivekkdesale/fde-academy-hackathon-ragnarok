@@ -1,0 +1,9 @@
+# Discovery evidence addendum | 19 Dec 2026
+
+Read alongside PHASE1_REPORT, CLOSURE_REPORT and SCENARIO_MATRIX. No gate, test, score or original finding is changed. REV to check the new evidence independently.
+
+* T08/T10 E5. PM listened to 19_Helpline_Recordings/helpline_recording_0412.wav in memory. At 00:48–01:03 a complaint is requested and registration on Wednesday 9 December is confirmed. Year 2026 comes from scenario context. Manual 11.2 and Grievance Policy R2 give 14 calendar days to resolution, hence 23 December 2026. No transcript retained. This resolves the missing source observation only. BL-01/02 need a general audio pipeline and tests.
+* T04/T09 F7. Use assignment date and collision scope for Circular 43 from 14 Dec at ₹60,000. State the contractual F3 ₹50,000 difference. Preserve the 33/36 history and separate 41 relief rule. E1b scoped Circular 44 image ₹100,000 beats hidden ₹160,000. ₹109,200 needs manager approval. Log mismatch. API has three roles only. Head of Claims can be an approver in an answer, never an extra login. See APPROVALS APR-004, RULINGS and ARCHITECTURE. No runtime claims.
+* T06 SOURCE_VERIFICATION row 10. PM opened [Guidewire ClaimCenter](https://www.guidewire.com/en/products/core-products/insurancesuite/claimcenter-claims-management-software) as an alternate source. Vendor describes claims management software. Original blog remains unverified. No efficacy, local adoption or savings inferred.
+* T03/T07. Use COMMERCIAL_OPPORTUNITY and BUSINESS_CASE over Phase 1 item 8. Base three-year net is negative ₹8.9 lakh. No validated buyer, outcomes or avoided leakage. SOURCE_VERIFICATION supersedes the early unopened labels, subject to finding 5.
+* T13. Targeted Gmail check after Dec 17 for event subjects, repo slug and Google Forms receipts returned zero matches. This cannot establish whether a WhatsApp form was submitted.
