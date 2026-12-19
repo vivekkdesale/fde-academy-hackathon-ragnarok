@@ -78,6 +78,31 @@ def check_password(password: str, stored: str) -> bool:
         return False
 
 
+STATUS_WORDS = {"intimated": "has been reported to us", "surveyed": "has been inspected",
+                "assessed": "has been assessed", "approved": "is approved and waiting for payment",
+                "settled": "has been settled", "referred": "is waiting for a manager's decision"}
+
+
+def plain_for_customer(result: dict, status_of) -> dict:
+    """A short, everyday version for the customer chat. The scored POST /ask answer is not changed."""
+    out = dict(result)
+    answer = out.get("answer") or ""
+    pay = re.match(r"LaneSure will pay (₹[\d,]+) on claim (CL-\d{2}-\d{7})", answer)
+    if pay:
+        amount, claim = pay.groups()
+        status = status_of(claim)
+        if status == "rejected":
+            out["answer"], out["value"] = f"Claim {claim} was not accepted. Please contact the claims desk.", None
+        else:
+            first = f"Claim {claim} {STATUS_WORDS[status]}. " if status in STATUS_WORDS else ""
+            out["answer"] = first + (f"Amount under your policy: {amount}." if status == "settled"
+                                     else f"We expect to pay {amount}, once approved.")
+    elif out.get("value") == "not_found":
+        out["answer"] = "Sorry, I couldn't find that. Please ask another way, or contact the claims desk."
+    out["sources"] = []  # customers get the answer, not document names
+    return out
+
+
 def norm(s: str) -> str:
     return re.sub(r"[\s\-]", "", (s or "")).upper()
 
@@ -240,7 +265,20 @@ def install(app, ask_fn, ask_model, data_dir):
             raise HTTPException(403, "Stakeholder accounts see the executive view only.")
         req = ask_model(question=body.question, user={"id": s["user_id"], "role": s["role"]},
                         conversation_id=body.conversation_id)
-        return ask_fn(req)
+        result = ask_fn(req)
+        if s["kind"] != "customer":
+            return result
+
+        def status_of(claim):
+            con = db()
+            try:
+                row = con.execute("SELECT c.status FROM claims c JOIN policies p ON p.policy_no = c.policy_no "
+                                  "WHERE c.claim_no = ? AND p.customer_id = ?", (claim, s["user_id"])).fetchone()
+            finally:
+                con.close()
+            return row[0] if row else None
+
+        return plain_for_customer(result, status_of)
 
     @app.get("/demo/summary")
     def demo_summary(request: Request):

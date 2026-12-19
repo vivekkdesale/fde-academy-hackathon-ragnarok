@@ -249,6 +249,7 @@
   @media (max-width:1100px){.dash-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .flag{font-size:11px;font-weight:700;color:#9B1C1C;background:#FDE8E8;padding:2px 7px;border-radius:999px;white-space:nowrap}
   @media (max-width:820px){.app{display:flex;flex-direction:column}.app>*{min-width:0;max-width:100%}.app>nav{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;height:auto;min-height:0;position:static}.app>nav .roles{margin:0 0 0 auto}.app>nav .me,.app>nav .roles small{display:none}}
+  .more summary{cursor:pointer;font-size:12px;font-weight:600}.more>*:not(summary){margin-top:6px}.more>.text{display:block}
 </style>
 </head>
 <body>
@@ -506,14 +507,18 @@ function answerEl(d, secs, speakBox){
   const [label, bg, fg] = statusOf(d);
   const v = fmtValue(d.value, d.answer);
   const srcs = (d.sources || []).map(s => `<span class="src">${esc(s)}</span>`).join('');
+  // Short first: the headline; the working and citations open on request.
+  const parts = String(d.answer || '').split(/(?<!\bRs\.)(?<!\bMr\.)(?<!\bNo\.)(?<=[.?!])\s+(?=[A-Z0-9₹])/);
+  const lead = parts[0].length < 60 ? 2 : 1;
+  const short = parts.slice(0, lead).join(' '), rest = parts.slice(lead).join(' ');
   const el = document.createElement('div'); el.className = 'a';
   el.innerHTML = `<div class="a-top"><span class="chip" style="background:${bg};color:${fg}">${label}</span>
     <button type="button" class="speak" aria-label="Read this answer aloud"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button></div>
-    ${v ? `<span class="value">${esc(v)}</span>` : ''}<span class="text">${esc(d.answer)}</span>
-    ${srcs ? `<div class="srcs"><span class="meta">Sources</span>${srcs}</div>` : '<span class="meta">No sources returned</span>'}
+    ${v ? `<span class="value">${esc(v)}</span>` : ''}<span class="text">${esc(short)}</span>
+    ${rest || srcs ? `<details class="more"><summary>${srcs ? 'Details and sources' : 'More details'}</summary>${rest ? `<span class="text">${esc(rest)}</span>` : ''}${srcs ? `<div class="srcs">${srcs}</div>` : ''}</details>` : ''}
     ${secs ? `<span class="meta">${secs}s</span>` : ''}`;
-  el.querySelector('.speak').addEventListener('click', () => speak(d.answer));
-  if (speakBox && speakBox.checked) speak(d.answer);
+  el.querySelector('.speak').addEventListener('click', () => speak(short));
+  if (speakBox && speakBox.checked) speak(short);
   return el;
 }
 function noteEl(text, tone){
