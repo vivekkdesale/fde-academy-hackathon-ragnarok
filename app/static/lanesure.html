@@ -645,7 +645,8 @@ function custStart(){
 async function custInput(text){
   text = (text || '').trim(); if (!text) return;
   const thread = $('custThread'), conv = cust.conv; $('custQ').value = '';
-  userMsg(thread, text);
+  const digits = text.replace(/\D/g, '');  // a mobile number typed while signing in shows only its last four digits
+  userMsg(thread, cust.step !== 'chat' && digits.length >= 7 ? '••••••' + digits.slice(-4) : text);
   if (cust.step === 'reg') {
     const plate = text.replace(/[\s-]/g, '');
     if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{6,12}$/.test(plate)) { push(thread, noteEl('That does not look like a car number. It looks like MH12AB1234.')); return; }

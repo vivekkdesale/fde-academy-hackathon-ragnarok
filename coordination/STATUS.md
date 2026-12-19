@@ -54,3 +54,10 @@ Customer sign-in by registration number and mobile number (CUST-SIMPLE-001): pro
 
 ## 19 Dec 15:03: CUST-SIMPLE-001 verified
 REV round 1 PASS_WITH_OBSERVATIONS. Open LOW items for the owner: O1 parallel tries get about 40 guesses before the lock (older issue), O2 the typed mobile number stays visible in the chat after sign-in, O3 and O4 "Start again" timing.
+
+## 19 Dec 15:15: CUST-SIMPLE-001 live (46a835e, revision 00006-t6t)
+Live: right details 200 with Customer ID and claim ID, wrong mobile number 401, old details 422, scorer 107/110. No browser run on the live page (checked in a hidden browser locally).
+For the deferred voice fix: in the deployed image, transcription runs once the model-folder check is bypassed, so that check is the only fault seen.
+
+## 19 Dec 15:37: CUST-MASK-001 verified
+REV PASS_WITH_OBSERVATIONS. Open LOW item M1: closing the helpdesk does not sign the customer out.
