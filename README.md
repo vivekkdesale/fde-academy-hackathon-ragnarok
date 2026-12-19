@@ -8,7 +8,7 @@ A read-only claims assistant for a motor insurer: customers and claims staff ask
 |---|---|
 | Live assistant | Website: https://fde-academy-hackathon-ragnarok-157672971435.asia-south1.run.app · staff desk: https://fde-academy-hackathon-ragnarok-157672971435.asia-south1.run.app/staff · API: `https://fde-academy-hackathon-ragnarok-157672971435.asia-south1.run.app/ask` · [try the API](https://fde-academy-hackathon-ragnarok-157672971435.asia-south1.run.app/docs) |
 | Short address | http://lanesure.work.gd redirects to the website. Some networks, including Airtel, block `work.gd`; use the address above |
-| Video walkthrough | Not yet recorded; to follow |
+| Video walkthrough | [Watch or download](video/LaneSure_video_en-IN-PrabhatNeural.mp4) (9:55, synthetic narration) · [transcript](video/TRANSCRIPT.md) |
 | Team | GitHub [vivekkdesale](https://github.com/vivekkdesale) |
 
 ## What it does
