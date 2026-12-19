@@ -2,7 +2,7 @@
 
 ## Scorecard
 
-Official runner and scorer: **107 of 110 checked points** (level 1: 7 of 7, level 2: 28 of 28, level 3: 48 of 51, level 4: 24 of 24). Voice (D9, 4 points) is judged in the video. See [SCORECARD.md](SCORECARD.md) for where it was measured.
+Official runner and scorer against the live URL: **107 of 110 checked points** (level 1: 7 of 7, level 2: 28 of 28, level 3: 48 of 51, level 4: 24 of 24). Voice (D9, 4 points) is judged in the video. See [SCORECARD.md](SCORECARD.md) for where it was measured.
 
 Failing: **E7** (3 points). The answer sits in a password-protected SIU file that we do not open, so a claims manager gets `not_found`; an executive is refused.
 
@@ -47,13 +47,14 @@ python tools/runner.py --url http://127.0.0.1:8000/ask --questions eval/question
 
 Result: **9 of 12**. All access, refusal and amount cases pass. The three misses answer `not_found` instead of guessing: a reworded queue count, a reworded claim-status question, and the Hinglish reporting deadline.
 
-Code tests: `DESK_MODE=scorer python -m pytest tests evaluations/b4 -q` gives 169 passed.
+Code tests: `DESK_MODE=scorer python -m pytest tests evaluations/b4 -q` gives 173 passed.
 
 ## One improvement you measured
 
 | What you changed | Points before | Points after | Kept? |
 |---|---|---|---|
 | Starter kit answering with no model, to the routed handlers and calculators | 2 of 110 | 107 of 110 | Yes |
+| Recorded call on Cloud Run: the transcript dropped a zero from the claim number; accept it only for the claim asked about | 103 of 110 (live) | 107 of 110 (live) | Yes |
 | Document title added to each chunk in the retrieval experiment (recall@5) | 14 of 26 | 16 of 26 | In the experiment only |
 
 ## Anything else you measured

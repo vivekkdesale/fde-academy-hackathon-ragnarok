@@ -31,3 +31,6 @@ G4 pending. lanesure-demo-ui.zip staged unopened. Existing app/static/index.html
 Claude PM resumed. Push, G7 Cloud Run and G4 DEMO-UI-001 approved. Form sent (human). Baseline re-run: 169 tests PASS, scorer 107/110.
 
 ## 19 Dec 08:08: DEMO-UI-001 merged (PM), REV PASS_WITH_OBSERVATIONS; 169 tests PASS, scorer 107/110, hosted-mode smoke 17/17, desktop and mobile checked in browser. Public /ask trusts the sent role (API contract; accepted at G7).
+
+## 19 Dec 08:31: live
+Cloud Run service fde-academy-hackathon-ragnarok (asia-south1) deployed by PM in the owner's Cloud Shell at the owner's request: https://fde-academy-hackathon-ragnarok-157672971435.asia-south1.run.app . Live scorer 107/110 (E7 fails). lanesure.work.gd redirects there (DNSExit URL forwarding). Older service "lanesure" still running.

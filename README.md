@@ -7,6 +7,7 @@ A read-only claims assistant for a motor insurer: customers and claims staff ask
 | | |
 |---|---|
 | Live assistant | Website: https://fde-academy-hackathon-ragnarok-157672971435.asia-south1.run.app · staff desk: https://fde-academy-hackathon-ragnarok-157672971435.asia-south1.run.app/staff · API: `https://fde-academy-hackathon-ragnarok-157672971435.asia-south1.run.app/ask` · [try the API](https://fde-academy-hackathon-ragnarok-157672971435.asia-south1.run.app/docs) |
+| Short address | http://lanesure.work.gd redirects to the website. Some networks, including Airtel, block `work.gd`; use the address above |
 | Video walkthrough | [VIDEO LINK PENDING] |
 | Team | GitHub [vivekkdesale](https://github.com/vivekkdesale) |
 
@@ -56,9 +57,9 @@ Deploy to Cloud Run from Cloud Shell: `bash deploy.sh`. It asks for a demo passw
 
 | Test | Result |
 |---|---|
-| RAGnarök scenarios against the live URL, from [SCORECARD.md](SCORECARD.md) | 103 of 110 checked, plus voice |
+| RAGnarök scenarios against the live URL, from [SCORECARD.md](SCORECARD.md) | 107 of 110 checked, plus voice |
 | Our own end-to-end questions in `eval/` | 9 of 12 |
-| Automated tests | 169 passed |
+| Automated tests | 173 passed |
 
 Details in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md](PRD.md) and the key decisions in [DECISIONS.md](DECISIONS.md).
 
