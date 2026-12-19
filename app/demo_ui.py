@@ -1,7 +1,7 @@
 """LaneSure demo UI: three audiences on one page, none of which changes the scored POST /ask contract.
 
-Customer     No account. Lane asks for the customer ID, policy number and vehicle registration
-             (Claims Desk SOP, section 2). The server checks all three against the policies table.
+Customer     No account. Lane asks for the car registration number and the mobile number. Both must match the
+             same customer. (Claims Desk SOP section 2 names the policy number instead; see DECISIONS.md.)
 Staff        Demo accounts mapped to real staff records. The role comes from staff.role:
              claims_executive or claims_manager. Their questions go to /ask as that user.
 Stakeholder  Demo accounts for a CXO and an observer (no directory record), or a staff record whose
@@ -63,9 +63,8 @@ class Login(BaseModel):
 
 
 class Verify(BaseModel):
-    customer_id: str
-    policy_no: str
-    registration_no: str
+    registration_no: str = Field(min_length=1, max_length=20)
+    phone: str = Field(min_length=1, max_length=20)
 
 
 class DemoAsk(BaseModel):
@@ -115,6 +114,12 @@ def plain_for_customer(result: dict, status_of) -> dict:
 
 def norm(s: str) -> str:
     return re.sub(r"[\s\-]", "", (s or "")).upper()
+
+
+def mobile(s: str) -> str:
+    """The last ten digits, so +91, a leading 0 and spacing do not matter. Empty when there are fewer."""
+    digits = re.sub(r"\D", "", s or "")
+    return digits[-10:] if len(digits) >= 10 else ""
 
 
 def install(app, ask_fn, ask_model, data_dir):
@@ -228,16 +233,19 @@ def install(app, ask_fn, ask_model, data_dir):
 
     @app.post("/demo/customer/verify")
     def demo_verify(body: Verify, request: Request, response: Response):
-        """SOP section 2: confirm the policy number and the vehicle registration number."""
+        """The car's registration number and the mobile number on record for its policy holder."""
         ip = throttle(request)
+        phone = mobile(body.phone)
         con = db()
         try:
-            rows = con.execute("SELECT customer_id, registration_no FROM policies WHERE policy_no = ?",
-                               (body.policy_no.strip().upper(),)).fetchall()
+            rows = con.execute("""SELECT DISTINCT p.customer_id, u.phone FROM policies p
+                                  JOIN customers u ON u.customer_id = p.customer_id
+                                  WHERE UPPER(REPLACE(REPLACE(p.registration_no, ' ', ''), '-', '')) = ?""",
+                               (norm(body.registration_no),)).fetchall()
         finally:
             con.close()
-        match = [cid for cid, reg in rows if cid == body.customer_id.strip().upper() and norm(reg) == norm(body.registration_no)]
-        if not match:
+        match = [cid for cid, on_record in rows if phone and mobile(on_record) == phone]
+        if len(match) != 1:
             failed(ip)  # one answer for every mismatch, so nothing is revealed about which detail was wrong
             raise HTTPException(401, "Those details don't match our records. Please check and try again.")
         set_session(response, {"kind": "customer", "user_id": match[0]})

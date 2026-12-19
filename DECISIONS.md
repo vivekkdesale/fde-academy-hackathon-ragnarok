@@ -53,3 +53,7 @@ Follow-ups use process memory keyed by data directory, caller ID, role and a sup
 `DESK_MODE=public` (set in the Dockerfile) listens on all interfaces and serves only `POST /ask`, `/health`, `/docs` and the LaneSure pages. `/ask` accepts the official `{question, user}` body and therefore trusts the role it is sent; the owner accepted this at the deployment gate because all data is synthetic. The web pages never send a role: the server takes it from a signed session and reads it again from the directory. Demo staff accounts share one password chosen at deploy time. Alternative rejected: putting the sign-in in front of `/ask`, which would break the official scorer.
 
 The web pages record speech in the browser and transcribe it on this server with faster-whisper tiny.en, so audio does not go to a speech vendor. Answers are read aloud only with voices installed on the device. Speaches was considered and not added: it wraps the same engine in a second service.
+
+## Customer sign-in: car number and mobile number
+
+The website asks a customer for the car registration number and the mobile number, and shows the Customer ID and claim IDs only when both belong to the same customer. The product owner chose this for simplicity. It departs from Claims Desk SOP section 2, which confirms the policy number and registration number, and it is weaker than a one-time code: whoever knows both details can sign in. Five wrong tries from one address lock sign-in for 15 minutes. A one-time code is a later idea.

@@ -43,3 +43,14 @@ REV: PASS_WITH_OBSERVATIONS for both (one LOW item open: "flagged" without "frau
 
 ## 19 Dec 14:36: VOICE-001 verified; dock and fraud build live
 Live (5a331ef): /health ok, fraud questions answer by role, scorer 107/110. VOICE-001: REV round 2 PASS_WITH_OBSERVATIONS; open LOW items for the owner: V6 (numerals: a missed digit can be filled by a following four-digit number; the text is shown before sending), V7 (closing the helpdesk during the microphone permission prompt still records), no rate limit on /demo/dictate.
+
+## 19 Dec 14:57: VOICE-001 live defect, DEFERRED_WITH_HUMAN_APPROVAL
+Owner's words: "will fix voice part later." Live build 4889dcc: POST /demo/dictate returns 503; typing works.
+Cause (seen in the deployed image): model.bin resolves to hub/blobs/, outside the model folder, so
+dictation.snapshot() returns None. Fix, not applied: in app/dictation.py allow CACHE.parent, add a test with a
+shared blobs folder, log the dictation error, review, deploy, then dictate once on the live site.
+Later idea from the owner (not approved): customer OTP, printed in the server log as a stand-in for SMS.
+Customer sign-in by registration number and mobile number (CUST-SIMPLE-001): proposed, awaiting G4.
+
+## 19 Dec 15:03: CUST-SIMPLE-001 verified
+REV round 1 PASS_WITH_OBSERVATIONS. Open LOW items for the owner: O1 parallel tries get about 40 guesses before the lock (older issue), O2 the typed mobile number stays visible in the chat after sign-in, O3 and O4 "Start again" timing.

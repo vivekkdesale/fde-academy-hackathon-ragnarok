@@ -621,22 +621,21 @@ function wireMic(btn, thread, speakBox, input, ready){
   });
 }
 
-// ---------- CUSTOMER: Lane confirms identity (SOP section 2), then opens their claims ----------
-const cust = { step: 'cid', id: '', policy: '', conv: newConvId() };
+// ---------- CUSTOMER: Lane confirms identity (car number and mobile number), then opens their claims ----------
+const cust = { step: 'reg', reg: '', conv: newConvId() };
 const CUST_PROMPT = {
-  cid: ['To open your claim, I first need to confirm who you are. What is your Customer ID? It looks like CU-10421.', 'Customer ID, e.g. CU-10421'],
-  policy: ['Thanks. What is your policy number? It is on your policy schedule.', 'Policy number'],
-  reg: ['And your vehicle registration number?', 'Vehicle registration, e.g. MH12AB1234'],
+  reg: ['To open your claim, I first need to confirm who you are. What is your car registration number?', 'Car number, e.g. MH12AB1234'],
+  phone: ['Thanks. And the mobile number on your policy?', 'Mobile number, 10 digits'],
   chat: [null, 'Ask about your claim, in English or Hinglish…']
 };
 function custPrompt(){
   const [text, ph] = CUST_PROMPT[cust.step];
   if (text) push($('custThread'), noteEl(text));
-  $('custQ').placeholder = ph; $('custQ').focus();
+  $('custQ').placeholder = ph; $('custQ').inputMode = cust.step === 'phone' ? 'tel' : 'text'; $('custQ').focus();
 }
 function custStart(){
   stopMics.forEach(stop => stop());
-  Object.assign(cust, { step: 'cid', id: '', policy: '', conv: newConvId() });
+  Object.assign(cust, { step: 'reg', reg: '', conv: newConvId() });
   $('custStatus').textContent = 'Not verified yet';
   $('custQ').value = ''; $('custSpeak').checked = false; if ('speechSynthesis' in window) speechSynthesis.cancel();
   $('custThread').innerHTML = '';
@@ -647,20 +646,21 @@ async function custInput(text){
   text = (text || '').trim(); if (!text) return;
   const thread = $('custThread'), conv = cust.conv; $('custQ').value = '';
   userMsg(thread, text);
-  if (cust.step === 'cid') {
-    if (!/^CU-?\d{4,6}$/i.test(text.replace(/\s/g, ''))) { push(thread, noteEl('That does not look like a Customer ID. It starts with CU-, for example CU-10421.')); return; }
-    cust.id = text.replace(/\s/g, '').toUpperCase().replace(/^CU(\d)/, 'CU-$1'); cust.step = 'policy'; return custPrompt();
-  }
-  if (cust.step === 'policy') { cust.policy = text; cust.step = 'reg'; return custPrompt(); }
   if (cust.step === 'reg') {
+    const plate = text.replace(/[\s-]/g, '');
+    if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{6,12}$/.test(plate)) { push(thread, noteEl('That does not look like a car number. It looks like MH12AB1234.')); return; }
+    cust.reg = plate; cust.step = 'phone'; return custPrompt();
+  }
+  if (cust.step === 'phone') {
+    if (text.replace(/\D/g, '').length < 10) { push(thread, noteEl('Please enter your 10-digit mobile number.')); return; }
     const w = waitEl(thread, 'Checking your details…');
     try {
-      await api('/demo/customer/verify', { customer_id: cust.id, policy_no: cust.policy, registration_no: text });
+      await api('/demo/customer/verify', { registration_no: cust.reg, phone: text });
       w.remove(); if (conv !== cust.conv) return;
       cust.step = 'chat'; await custVerified();
     } catch (err) {
       w.remove(); push(thread, noteEl(err.message, 'error'));
-      if (err.status !== 429) { cust.step = 'cid'; custPrompt(); }
+      if (err.status !== 429) { cust.step = 'reg'; custPrompt(); }
     }
     return;
   }
@@ -676,14 +676,14 @@ async function custVerified(){
   if (conv !== cust.conv) return;
   $('custStatus').textContent = 'Verified · ' + me.user_id;
   const thread = $('custThread');
-  push(thread, noteEl(`Thank you, ${me.name.split(' ')[0]}. You're verified. Here are the claims on your policies. Pick one to see its details, or ask me anything about it.`));
+  push(thread, noteEl(`Thank you, ${me.name.split(' ')[0]}. You're verified. Your Customer ID is ${me.user_id}.`));
   try {
     const data = await api('/demo/customer/claims');
     if (conv !== cust.conv) return;
     const box = document.createElement('div'); box.className = 'a';
-    if (!data.claims.length) { box.innerHTML = '<span class="text">There are no claims on your policies.</span>'; }
+    if (!data.claims.length) { box.innerHTML = '<span class="text">There are no claims on your policies, so there is no claim ID yet.</span>'; }
     else {
-      box.innerHTML = `<div class="claims-list">${data.claims.map(c => `<button type="button" class="claim-btn" data-claim="${esc(c.claim_no)}"><b>${esc(c.claim_no)}</b><span>${esc(c.status)} · ${esc(c.cause)} · ${esc(c.loss_date)}</span></button>`).join('')}</div>
+      box.innerHTML = `<span class="text">Your claim ID${data.claims.length > 1 ? 's' : ''}. Pick one to see its details, or ask me anything about it.</span><div class="claims-list">${data.claims.map(c => `<button type="button" class="claim-btn" data-claim="${esc(c.claim_no)}"><b>${esc(c.claim_no)}</b><span>${esc(c.status)} · ${esc(c.cause)} · ${esc(c.loss_date)}</span></button>`).join('')}</div>
         <div class="srcs"><span class="meta">Sources</span>${data.sources.map(s => `<span class="src">${esc(s)}</span>`).join('')}</div>`;
       box.addEventListener('click', e => { const b = e.target.closest('[data-claim]'); if (b) custInput(`What is the status and payable amount on my claim ${b.dataset.claim}?`); });
     }

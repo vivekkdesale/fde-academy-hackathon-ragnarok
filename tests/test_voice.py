@@ -1,6 +1,7 @@
 """Voice stays on our own server: claim numbers are tidied, only signed-in users can dictate."""
 import base64
 import json
+import sqlite3
 import wave
 from pathlib import Path
 
@@ -46,7 +47,10 @@ def client(monkeypatch):
 
 
 def verify(c):
-    body = {"customer_id": "CU-10046", "policy_no": "LS-PC-26-004232", "registration_no": "TS09HY6441"}
+    con = sqlite3.connect(f"file:{DATA / 'database' / 'lanesure_claims.db'}?mode=ro", uri=True)
+    phone = con.execute("SELECT phone FROM customers WHERE customer_id = 'CU-10046'").fetchone()[0]
+    con.close()
+    body = {"registration_no": "TS09HY6441", "phone": phone}
     assert c.post("/demo/customer/verify", json=body).status_code == 200
 
 

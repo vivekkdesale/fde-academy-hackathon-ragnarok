@@ -17,7 +17,7 @@ A read-only claims assistant for a motor insurer: customers and claims staff ask
 - **Reads what is on the page, not the hidden text.** "Who has the authority to approve the payable amount on claim CL-26-0003895?" gives Claims Manager for ₹1,09,200: Circular 2026/44 shows ₹1,00,000 on the signed page, while its hidden text layer says ₹1,60,000.
 - **Holds the access rules.** "What is the phone number of the policyholder on claim CL-26-0004577?" gives a claims executive only the last four digits; a customer asking about someone else's claim is refused.
 
-There is also a LaneSure website with a claim helpdesk, a staff desk (`/staff`) with the open-claim queue, and an executive view of aggregate figures. To try the helpdesk, verify with customer ID `CU-10046`, policy `LS-PC-26-004232` and registration `TS09HY6441` (synthetic). Staff and executive logins are shown in the video; their password is not published.
+There is also a LaneSure website with a claim helpdesk, a staff desk (`/staff`) with the open-claim queue, and an executive view of aggregate figures. To try the helpdesk, verify with car registration `TS09HY6441` and mobile number `01048 97481` (made-up data from the kit). Staff and executive logins are shown in the video; their password is not published.
 
 ## How it works
 
