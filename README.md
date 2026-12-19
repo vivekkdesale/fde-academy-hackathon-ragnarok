@@ -37,6 +37,17 @@ flowchart LR
 
 No hosted model is called to answer: routing is rule based, clauses are found with BM25, scans and images are read locally with RapidOCR and Tesseract, and the recording with faster-whisper `tiny.en`.
 
+## Voice
+
+The Lane agent sends nothing to a speech vendor, and needs no key or paid service.
+
+| Part | Module |
+|---|---|
+| Speak to Lane (mic button) | Recorded in the browser (up to 15 seconds), turned into text on this app's own server by `faster-whisper` `tiny.en`. English only; the audio is not saved. You check the text, then send it |
+| Lane reads answers aloud | The browser's `speechSynthesis`, using only voices installed on the device. With none installed, it stays silent |
+| Recorded helpline call in the data | `faster-whisper` `tiny.en`, run on the server's CPU |
+| Local desk page only (demo mode) | `faster-whisper` `tiny.en` dictation, in `app/dictation.py` |
+
 ## Run it on your laptop
 
 Needs Python 3.12 and, for scans, Tesseract.
@@ -68,7 +79,7 @@ Details in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md](PRD.md)
 - The protected SIU file is not opened, so scenario E7 is not answered for a claims manager.
 - Some rewordings and Hinglish questions return `not_found` rather than an answer.
 - On the public URL `/ask` trusts the `user` it is sent, as the official API contract does. All data is synthetic. A real deployment needs a sign-in system.
-- Voice on the web page uses the browser's speech recognition, which in Chrome sends audio to the browser vendor.
+- Voice is English only and the small model can mishear claim numbers, so the text is shown for checking before it is sent.
 
 ## Built with
 

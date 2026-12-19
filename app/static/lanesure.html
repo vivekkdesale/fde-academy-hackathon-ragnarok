@@ -557,27 +557,67 @@ async function askServer(question, conv){
 }
 
 // ---------- voice ----------
+// Nothing goes to a speech vendor: the microphone is recorded here and turned into text by this server,
+// and answers are read aloud only with a voice installed on this device.
+function deviceVoice(){
+  const v = speechSynthesis.getVoices().filter(x => x.localService && /^en/i.test(x.lang));
+  return v.find(x => /^en[-_]IN/i.test(x.lang)) || v.find(x => x.default) || v.find(x => /Samantha|Daniel|Karen|Microsoft/.test(x.name)) || v[0];
+}
 function speak(text){
   if (!('speechSynthesis' in window) || !text) return;
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; speechSynthesis.speak(u);
+  const voice = deviceVoice(); if (!voice) return;  // never fall back to an online voice
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; speechSynthesis.speak(u);
 }
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const stopMics = [];  // so dictation started under one sign-in cannot be sent under the next
-function wireMic(btn, thread, speakBox, onText){
-  if (!SR) { btn.disabled = true; btn.title = 'Voice input needs Chrome or Edge'; return; }
-  let rec = null;
-  stopMics.push(() => { if (rec) { rec.onend = null; rec.abort(); rec = null; btn.setAttribute('aria-pressed', 'false'); } });
-  btn.addEventListener('click', () => {
+if ('speechSynthesis' in window) speechSynthesis.getVoices();  // loads the list early
+const MAX_SECONDS = 15;
+async function toSamples(blob){  // recording -> base64 of 16 kHz, 16-bit, mono
+  const ctx = new AudioContext();
+  try {
+    const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+    const off = new OfflineAudioContext(1, Math.ceil(Math.min(audio.duration, MAX_SECONDS + 1) * 16000), 16000);
+    const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+    const samples = (await off.startRendering()).getChannelData(0);
+    const bytes = new Uint8Array(Int16Array.from(samples, v => Math.max(-1, Math.min(1, v)) * 32767).buffer);
+    let binary = ''; for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+    return btoa(binary);
+  } finally { ctx.close(); }
+}
+const stopMics = [];  // so a recording started under one sign-in cannot be used under the next
+function wireMic(btn, thread, speakBox, input, ready){
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) { btn.disabled = true; btn.title = 'This browser cannot record audio'; return; }
+  let rec = null, live = null, starting = false;
+  const idle = () => { btn.setAttribute('aria-pressed', 'false'); if (live) live.remove(); rec = live = null; };
+  stopMics.push(() => { if (rec) { rec.cancelled = true; if (rec.state !== 'inactive') rec.stop(); idle(); } });
+  btn.addEventListener('click', async () => {
     if (rec) { rec.stop(); return; }
-    rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true;
+    if (starting) return;
+    if (ready && !ready()) { push(thread, noteEl('Voice works once you are verified. Please type this one.')); return; }
+    const who = account, conv = cust.conv, stale = () => who !== account || conv !== cust.conv;
+    let stream; starting = true;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { push(thread, noteEl('The microphone is blocked or missing. Allow it for this site, or type your question.', 'error')); return; }
+    finally { starting = false; }
+    if (stale()) { stream.getTracks().forEach(t => t.stop()); return; }
+    const chunks = [], r = new MediaRecorder(stream); rec = r;
+    live = document.createElement('div'); live.className = 'listening';
+    live.innerHTML = '<span class="pulse"></span><span>Listening… press the mic again to stop</span>'; push(thread, live);
     btn.setAttribute('aria-pressed', 'true'); speakBox.checked = true;
-    const live = document.createElement('div'); live.className = 'listening';
-    live.innerHTML = '<span class="pulse"></span><span>Listening…</span>'; push(thread, live);
-    let finalText = '';
-    rec.onresult = e => { let interim = ''; for (const r of e.results) { if (r.isFinal) finalText = r[0].transcript; else interim += r[0].transcript; } live.lastChild.textContent = 'Listening… ' + (finalText || interim); };
-    rec.onend = () => { btn.setAttribute('aria-pressed', 'false'); live.remove(); rec = null; if (finalText) onText(finalText); };
-    rec.onerror = () => {};
-    rec.start();
+    const timer = setTimeout(() => { if (r.state !== 'inactive') r.stop(); }, MAX_SECONDS * 1000);
+    r.ondataavailable = e => chunks.push(e.data);
+    r.onstop = async () => {
+      clearTimeout(timer); stream.getTracks().forEach(t => t.stop());
+      if (rec === r) idle();
+      if (r.cancelled || stale()) return;
+      const wait = waitEl(thread, 'Turning your speech into text on our server…');
+      try {
+        const data = await api('/demo/dictate', { audio: await toSamples(new Blob(chunks, { type: r.mimeType })) });
+        if (stale()) return;
+        if (!data.text) push(thread, noteEl('I did not catch that. Please try again.'));
+        else { input.value = data.text; input.focus(); push(thread, noteEl('Check the text in the box, then press Send.')); }
+      } catch (err) { if (!stale()) push(thread, noteEl(err.status === 401 ? 'Please sign in again to use voice.' : err.message, 'error')); }
+      finally { wait.remove(); }
+    };
+    r.start();
   });
 }
 
@@ -598,6 +638,7 @@ function custStart(){
   stopMics.forEach(stop => stop());
   Object.assign(cust, { step: 'cid', id: '', policy: '', conv: newConvId() });
   $('custStatus').textContent = 'Not verified yet';
+  $('custQ').value = ''; $('custSpeak').checked = false; if ('speechSynthesis' in window) speechSynthesis.cancel();
   $('custThread').innerHTML = '';
   push($('custThread'), noteEl("Hi, I'm Lane, LaneSure's claims assistant. I can explain how claims work, and once you're verified I can open your own claims."));
   custPrompt();
@@ -652,7 +693,7 @@ async function custVerified(){
 }
 $('custForm').addEventListener('submit', e => { e.preventDefault(); custInput($('custQ').value); });
 $('custReset').addEventListener('click', async () => { try { await api('/demo/logout', {}); } catch (e) {} custStart(); });
-wireMic($('custMic'), $('custThread'), $('custSpeak'), custInput);
+wireMic($('custMic'), $('custThread'), $('custSpeak'), $('custQ'), () => cust.step === 'chat');
 
 
 // ---------- website: claim helpdesk widget ----------
@@ -661,7 +702,7 @@ function openHelp(){
   if (!$('custThread').children.length) custStart();
   setTimeout(() => $('custQ').focus(), 50);
 }
-function closeHelp(){ $('helpWidget').hidden = true; $('launcher').setAttribute('aria-expanded', 'false'); $('launcher').focus(); }
+function closeHelp(){ stopMics.forEach(stop => stop()); if ('speechSynthesis' in window) speechSynthesis.cancel(); $('helpWidget').hidden = true; $('launcher').setAttribute('aria-expanded', 'false'); $('launcher').focus(); }
 $('launcher').addEventListener('click', openHelp);
 $('widgetClose').addEventListener('click', closeHelp);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('helpWidget').hidden) closeHelp(); });
@@ -693,7 +734,8 @@ function clearAll(){
   staffConv = newConvId();
   ['thread', 'metrics', 'limits', 'dashTiles', 'dashHead', 'dashRows'].forEach(id => $(id).innerHTML = '');
   ['execMeta', 'dashMeta', 'dashFoot'].forEach(id => $(id).textContent = '');
-  $('q').value = ''; $('claimId').value = '';
+  $('q').value = ''; $('claimId').value = ''; $('custQ').value = '';
+  $('autoSpeak').checked = false; $('custSpeak').checked = false;
   $('lookupResult').innerHTML = '<div class="empty">The answer and its sources will show here.</div>';
 }
 function openAccount(me){
@@ -751,7 +793,7 @@ async function staffAsk(text){
   push($('thread'), r.error ? noteEl(r.error, 'error') : answerEl(r.data, r.secs, $('autoSpeak')));
 }
 $('askForm').addEventListener('submit', e => { e.preventDefault(); staffAsk($('q').value); });
-wireMic($('mic'), $('thread'), $('autoSpeak'), staffAsk);
+wireMic($('mic'), $('thread'), $('autoSpeak'), $('q'));
 
 
 // ---------- STAFF: work dashboard ----------

@@ -52,4 +52,4 @@ Follow-ups use process memory keyed by data directory, caller ID, role and a sup
 
 `DESK_MODE=public` (set in the Dockerfile) listens on all interfaces and serves only `POST /ask`, `/health`, `/docs` and the LaneSure pages. `/ask` accepts the official `{question, user}` body and therefore trusts the role it is sent; the owner accepted this at the deployment gate because all data is synthetic. The web pages never send a role: the server takes it from a signed session and reads it again from the directory. Demo staff accounts share one password chosen at deploy time. Alternative rejected: putting the sign-in in front of `/ask`, which would break the official scorer.
 
-The web pages use the browser's speech recognition for voice. In Chrome this sends audio to the browser vendor; the earlier desk page used local dictation instead.
+The web pages record speech in the browser and transcribe it on this server with faster-whisper tiny.en, so audio does not go to a speech vendor. Answers are read aloud only with voices installed on the device. Speaches was considered and not added: it wraps the same engine in a second service.

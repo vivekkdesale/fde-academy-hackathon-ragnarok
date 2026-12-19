@@ -40,3 +40,6 @@ Handover HO-UI-DOCK-001-EXT received (all fields filled). Requirement: Lane agen
 
 ## 19 Dec 13:47: UI-DOCK-001 and FRAUD-001 verified
 REV: PASS_WITH_OBSERVATIONS for both (one LOW item open: "flagged" without "fraud" plus a status question returns the status only). tests/ 231 and evaluations/b4 33 PASS, scorer 107/110, browser checks for every persona. Committed and pushed under the recorded approvals; live deploy waits for the owner to authorize Cloud Shell. Uncommitted doc edits and video files from another session were left alone.
+
+## 19 Dec 14:36: VOICE-001 verified; dock and fraud build live
+Live (5a331ef): /health ok, fraud questions answer by role, scorer 107/110. VOICE-001: REV round 2 PASS_WITH_OBSERVATIONS; open LOW items for the owner: V6 (numerals: a missed digit can be filled by a following four-digit number; the text is shown before sending), V7 (closing the helpdesk during the microphone permission prompt still records), no rate limit on /demo/dictate.

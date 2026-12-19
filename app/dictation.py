@@ -1,13 +1,34 @@
 """In-memory English dictation using only the existing local model snapshot."""
 import re
+import os
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 
-CACHE = (Path(__file__).resolve().parents[1] / ".venv" / "hf" / "hub"
-         / "models--Systran--faster-whisper-tiny.en")
+CACHE = (Path(os.environ.get("HF_HOME") or Path(__file__).resolve().parents[1] / ".venv" / "hf") / "hub"
+         / "models--Systran--faster-whisper-tiny.en").resolve()
 MAX_BYTES = 20 * 16000 * 2
 busy = Lock()
+
+
+SPOKEN = "zero one two three four five six seven eight nine".split()
+WORD = r"(?:oh|" + "|".join(SPOKEN) + r")\b"
+PREFIX = r"\bC[ .-]*L(?![a-z])[ .,-]*"
+
+
+def tidy(text):
+    """Writes a spoken claim number the way the database holds it, only when it is unambiguous. A number is never
+    completed from a later word: in any doubt the text stays as heard, for the user to correct."""
+    def words(match):
+        heard = re.findall(WORD, match[1], flags=re.I)
+        digits = "".join("0" if w.lower() == "oh" else str(SPOKEN.index(w.lower())) for w in heard)
+        return f"CL-{digits[:2]}-{digits[2:]}"
+
+    # numerals: a two-digit year and then all seven digits
+    text = re.sub(PREFIX + r"(\d{2})[ ,-]{0,2}(\d{3})[ -]?(\d{4})(?!\d)", r"CL-\1-\2\3", text, flags=re.I)
+    # words: exactly nine digit words, followed by the end of the phrase
+    end = r"(?=\s*(?:[?.!,;]|$|please\b))(?![ .,;?!-]*(?:\d|" + WORD + r"))"
+    return re.sub(PREFIX + r"((?:" + WORD + r"[ .,-]+){8}" + WORD + r")" + end, words, text, flags=re.I).strip()
 
 
 def snapshot():

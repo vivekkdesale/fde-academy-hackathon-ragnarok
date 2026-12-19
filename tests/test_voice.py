@@ -1,0 +1,94 @@
+"""Voice stays on our own server: claim numbers are tidied, only signed-in users can dictate."""
+import base64
+import json
+import wave
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+import demo_ui
+import dictation
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+
+
+@pytest.mark.parametrize("heard,written", [
+    ("What is the status of C L 26 0001534?", "What is the status of CL-26-0001534?"),
+    ("CL two six zero zero zero one five three four please", "CL-26-0001534 please"),
+    ("status of C.L. 26-000-1534", "status of CL-26-0001534"),
+    ("claim CL260001534?", "claim CL-26-0001534?"),
+    ("my class 260001534", "my class 260001534"),
+    ("CL 26 001534", "CL 26 001534"),  # a digit short: left as heard, not guessed
+    ("CL 26 00015345", "CL 26 00015345"),
+    ("one claim in two days", "one claim in two days"),
+    ("CL 26 001534 one more thing", "CL 26 001534 one more thing"),
+    ("CL 26 001534 oh and what is payable", "CL 26 001534 oh and what is payable"),
+    ("CL 26 001534, 2 days late", "CL 26 001534, 2 days late"),
+    ("CL two six zero zero zero one five three four five", "CL two six zero zero zero one five three four five"),
+    ("CL two six zero zero zero one five three one more thing", "CL two six zero zero zero one five three one more thing"),
+    ("CL 26 0001534 2 days late", "CL-26-0001534 2 days late"),
+    ("claim CL26,0001534?", "claim CL-26-0001534?"),
+    ("claim C L two six, zero zero zero, one five three four?", "claim CL-26-0001534?"),
+])
+def test_claim_numbers_are_tidied_and_nothing_else(heard, written):
+    assert dictation.tidy(heard) == written
+
+
+def client(monkeypatch):
+    monkeypatch.setenv("DEMO_SESSION_SECRET", "test-only-secret-0123456789abcdefghij")
+    monkeypatch.setenv("DEMO_ACCOUNTS", json.dumps({}))
+    monkeypatch.delenv("DEMO_COOKIE_SECURE", raising=False)
+    app = FastAPI()
+    demo_ui.install(app, lambda req: {}, dict, str(DATA))
+    return TestClient(app)
+
+
+def verify(c):
+    body = {"customer_id": "CU-10046", "policy_no": "LS-PC-26-004232", "registration_no": "TS09HY6441"}
+    assert c.post("/demo/customer/verify", json=body).status_code == 200
+
+
+def audio(data):
+    return {"audio": base64.b64encode(data).decode()}
+
+
+def test_dictation_needs_a_session(monkeypatch):
+    monkeypatch.setattr(dictation, "transcribe", lambda pcm: pytest.fail("transcribed without a session"))
+    assert client(monkeypatch).post("/demo/dictate", json=audio(b"\0" * 6400)).status_code == 401
+
+
+@pytest.mark.parametrize("data", [b"\0" * 100, b"\0" * 6401, b"\0" * (dictation.MAX_BYTES + 2)])
+def test_bad_lengths_are_rejected(monkeypatch, data):
+    monkeypatch.setattr(dictation, "transcribe", lambda pcm: pytest.fail("transcribed a bad recording"))
+    c = client(monkeypatch)
+    verify(c)
+    assert c.post("/demo/dictate", json=audio(data)).status_code in (400, 413)
+
+
+def test_a_verified_customer_gets_tidied_text(monkeypatch):
+    monkeypatch.setattr(dictation, "transcribe", lambda pcm: "status of C L 26 0001534")
+    c = client(monkeypatch)
+    verify(c)
+    assert c.post("/demo/dictate", json=audio(b"\0" * 6400)).json() == {"text": "status of CL-26-0001534"}
+
+
+def test_an_oversized_or_broken_body_is_refused(monkeypatch):
+    monkeypatch.setattr(dictation, "transcribe", lambda pcm: pytest.fail("transcribed a bad recording"))
+    c = client(monkeypatch)
+    assert c.post("/demo/dictate", content=b"x" * 2_000_000).status_code == 401  # session first
+    verify(c)
+    assert c.post("/demo/dictate", content=b"x" * 2_000_000).status_code == 413
+    assert c.post("/demo/dictate", content=b"not json").status_code == 400
+
+
+@pytest.mark.skipif(dictation.snapshot() is None, reason="speech model not downloaded")
+def test_the_local_model_hears_the_sample_call():
+    np = pytest.importorskip("numpy")
+    with wave.open(str(next(DATA.rglob("*.wav")))) as w:
+        rate, channels, frames = w.getframerate(), w.getnchannels(), w.readframes(w.getframerate() * 12)
+    samples = np.frombuffer(frames, dtype="<i2")[::channels].astype(np.float32)
+    at = np.linspace(0, len(samples) - 1, int(len(samples) * 16000 / rate))
+    pcm = np.interp(at, np.arange(len(samples)), samples).astype("<i2").tobytes()
+    assert "claim" in dictation.transcribe(pcm).lower() or "call" in dictation.transcribe(pcm).lower()

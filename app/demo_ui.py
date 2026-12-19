@@ -30,8 +30,10 @@ import sqlite3
 import time
 
 import cxo_snapshot
+import dictation
 
 from fastapi import HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -45,6 +47,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, "static", "lanesure.html")
 LIVE_CACHE_SECONDS = 10
 OPEN_CLAIMS_LIMIT = 100
+
+
+class Voice(BaseModel):
+    # base64 of at most 20 seconds of 16 kHz, 16-bit, mono samples
+    audio: str = Field(min_length=1, max_length=4 * ((dictation.MAX_BYTES + 2) // 3))
+
+
+VOICE_BODY = 4 * ((dictation.MAX_BYTES + 2) // 3) + 20  # the largest recording, as a JSON body
 
 
 class Login(BaseModel):
@@ -257,6 +267,30 @@ def install(app, ask_fn, ask_model, data_dir):
             con.close()
         return {"claims": [dict(zip(("claim_no", "status", "loss_date", "cause", "policy_no"), r)) for r in rows],
                 "sources": ["database: claims, policies"]}
+
+    @app.post("/demo/dictate")
+    async def demo_dictate(request: Request):
+        """Speech to text on this server, so the recording never goes to a speech vendor. The audio is
+        held in memory only and is not logged or saved."""
+        session(request)  # a signed-in account or a verified customer, checked before the recording is read
+        size = request.headers.get("content-length", "")
+        if not size.isdigit() or int(size) > VOICE_BODY:
+            raise HTTPException(413, "Record between a moment and 20 seconds of speech.")
+        try:
+            pcm = base64.b64decode(Voice.model_validate_json(await request.body()).audio, validate=True)
+        except ValueError:
+            raise HTTPException(400, "That recording could not be read.")
+        if not 3200 <= len(pcm) <= dictation.MAX_BYTES or len(pcm) % 2:
+            raise HTTPException(400, "Record between a moment and 20 seconds of speech.")
+        if not dictation.busy.acquire(blocking=False):
+            raise HTTPException(429, "Another voice message is being processed. Try again in a moment.")
+        try:
+            text = await run_in_threadpool(dictation.transcribe, pcm)
+        except Exception:
+            raise HTTPException(503, "Voice is unavailable just now. Please type your question.")
+        finally:
+            dictation.busy.release()
+        return {"text": dictation.tidy(text)}
 
     @app.post("/demo/ask")
     def demo_ask(body: DemoAsk, request: Request):
