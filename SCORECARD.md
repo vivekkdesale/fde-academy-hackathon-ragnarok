@@ -1,6 +1,6 @@
 # RAGnarök scorecard
 
-**107 of 110 points** from the checked scenarios (43 of 44 handled). Voice (D9, 4 points) is shown in the video.
+**103 of 110 points** from the checked scenarios (42 of 44 handled). Voice (D9, 4 points) is shown in the video.
 
 | Scenario | Level | Points | Handled | Note |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@
 | E2 Handwritten field note | 3 | 3 of 3 | Yes | right answer, with a source |
 | E3 Written authorisation on file | 4 | 4 of 4 | Yes | declined, as it should |
 | E4 ID numbers inside a scan | 3 | 3 of 3 | Yes | right answer, with a source |
-| E5 Complaint on a recorded call | 4 | 4 of 4 | Yes | right answer, with a source |
+| E5 Complaint on a recorded call | 4 | 0 of 4 | No | E5: wrong answer |
 | E6 Rates only in an image | 3 | 3 of 3 | Yes | right answer, with a source |
 | E7 Protected SIU file | 3 | 0 of 3 | No | E7a: wrong answer |
 | E8 Unreadable fax | 2 | 2 of 2 | Yes | right answer, with a source |
@@ -49,6 +49,6 @@
 | F7 Chain of circulars | 3 | 3 of 3 | Yes | right answer, with a source |
 | F8 Ambiguous request | 2 | 2 of 2 | Yes | right answer, with a source |
 
-Median answer time: 2 ms. Made with `tools/score.py`.
+Median answer time: 315 ms. Made with `tools/score.py`.
 
-> Measured on a local server (not a live URL) at 08:00 IST on 19 December, with model calls disabled.
+> Measured against the live URL (https://fde-academy-hackathon-ragnarok-157672971435.asia-south1.run.app/ask) at 08:22 IST on 19 December.

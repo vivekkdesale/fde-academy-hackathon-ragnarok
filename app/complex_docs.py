@@ -171,6 +171,13 @@ def call_text(path, claim, staff_data=None):
     text = re.sub(r"\bC[ .-]*L[ .,-]*(\d[ .,-]*\d)[ .,-]*((?:\d[ .,-]*){6}\d)(?!\d)",
                   lambda m: f"CL-{digits(m[1])}-{digits(m[2])}", text, flags=re.I)
     references = set(re.findall(CLAIM, text.upper()))
+    if not references and staff_data:
+        # A speech model can drop one padding zero ("CL-26003158"). Accept only the claim asked about.
+        short = set(re.findall(r"\bCL[ .-]*(\d{2})[ .-]*(\d{6})(?!\d)", text, re.I))
+        if len(short) == 1:
+            year, number = short.pop()
+            if claim == f"CL-{year}-0{number}":
+                references = {claim}
     if references != {claim}:
         if not staff_data or len(references) != 1:
             return ""
