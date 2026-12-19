@@ -10,6 +10,7 @@ import collections
 import datetime as dt
 import json
 import os
+import re
 import sqlite3
 import statistics
 
@@ -120,6 +121,174 @@ def build(data_dir=None, live=False):
                        "Reopened claims, ingestion coverage and real operating cost are not in the data.",
                        "The metric definitions are this demo's own and have not been validated with the business.",
                        "The hackathon database is a fixed file, so live figures only change if that file changes."]}
+
+OPEN_STATUSES = ("intimated", "surveyed", "assessed", "approved", "referred")
+CAN_ANSWER = ("I can give totals on claim volumes and queues, amounts paid and pending, turnaround, disputes, "
+              "payment exceptions, documents and operating cost.")
+INDIVIDUAL = re.compile(
+    r"\b(?:CL|CU|LS|ST|GR|GA)-?\d|\b[A-Z]{2}\d{2}[A-Z]{1,3}\d{4}\b|\bfraud|"
+    r"\b(?:who|whom|whose|which (?:claim|customer|person|garage|surveyor|policy)\w*|names?|phone|mobile|e-?mails?|"
+    r"address(?:es)?|contacts?|policy ?holders?|list|largest|biggest|highest|smallest|lowest|oldest)\b", re.I)
+BREAKDOWN = (r"\b(?:today|yesterday|week|month|quarter|year|january|february|march|april|in may|june|july|august|"
+             r"september|october|november|december|20\d\d|since|between|city|cities|garages?|cashless|"
+             r"reimbursement|theft|fire|flood|collision|accident|engine)\w{0,2}\b")
+
+
+STATUS_LABELS = {"referred": "waiting for a Claims Manager", "intimated": "intimated", "surveyed": "surveyed",
+                 "assessed": "assessed", "approved": "approved", "settled": "settled", "rejected": "rejected"}
+
+
+def words_of(text):
+    return set(text.split())
+
+
+# A question is answered only when every word left after these belongs to ONE kind of total. A person, a place,
+# a condition or a second subject is otherwise answered with a figure that was never asked for.
+FILLER = words_of("a an the of on in for to and or but is are was were be been do does did have has had we our us you "
+                  "i me my it its this that these those there here what which how much many number count total totals "
+                  "all so far till until now currently overall please show tell give can could would will any some "
+                  "still yet by as at from with per each claim claims case cases amount amounts value money rupee "
+                  "rupees kitna kitne")
+MONEY = words_of("much amount amounts value money rupee rupees kitna")
+COUNT = words_of("many number count kitne")
+OPEN_WORDS = words_of("open pending queue backlog")
+WAITING = words_of("waiting awaiting pending unpaid outstanding")
+PAY = words_of("pay paid payment payments")
+ESTIMATE = words_of("estimate estimates estimated exposure liability")
+TOPICS = {  # metric: (words that name it, other words that may come with it)
+    "Disputed claims": ("dispute disputes disputed grievance grievances complaint complaints",
+                        "open resolved reopened raised"),
+    "Payment exceptions": ("exception exceptions mismatch mismatches", "payment payments"),
+    "Turnaround time": ("turnaround tat long fast days time",
+                        "day settle settled settlement take takes median average intimation first payment paid "
+                        "pay within 7 90 percentile"),
+    "Source coverage": ("document documents file files sources coverage", "source set"),
+    "Operating cost": ("operating hosting running", "cost costs model spend"),
+}
+
+
+def rupees(amount):
+    """Indian digit grouping: 1234567 -> ₹12,34,567."""
+    s = str(int(round(amount)))
+    head, tail = s[:-3], s[-3:]
+    if head:
+        head = re.sub(r"(\d)(?=(\d\d)+$)", r"\1,", head)
+        return f"₹{head},{tail}"
+    return "₹" + tail
+
+
+def answer(question, data_dir):
+    """The executive dock. Totals only, computed here from the read-only database: no model, no /ask,
+    and no individual claim or person ever named in a reply."""
+    def reply(text, value=None, sources=(), refused=False):
+        return {"answer": text, "value": value, "sources": list(sources), "refused": refused}
+
+    def decline():
+        return reply(CAN_ANSWER, "not_found")
+
+    q = " ".join(question.lower().split())
+    if INDIVIDUAL.search(question):
+        return reply("I only give totals in the executive view. I can't discuss individual claims or people, "
+                     "or fraud flags.", refused=True)
+
+    data_dir = data_dir or DATA_DIR
+    db_file = os.path.join(data_dir, "database", "lanesure_claims.db")
+    con = sqlite3.connect(f"file:{db_file}?mode=ro", uri=True)
+    try:
+        cities = [c for (c,) in con.execute("SELECT DISTINCT loss_city FROM claims") if c]
+        if re.search(BREAKDOWN, q) or any(c.lower() in q for c in cities):
+            return reply("I don't break totals down by place, period, cause or payment mode. " + CAN_ANSWER,
+                         "not_found")
+        by_status = dict(con.execute("SELECT status, COUNT(*) FROM claims GROUP BY status").fetchall())
+        paid = con.execute("SELECT COALESCE(SUM(amount), 0), COUNT(*), COUNT(DISTINCT claim_no) "
+                           "FROM payments").fetchone()
+        approved = con.execute("SELECT COUNT(*), COALESCE(SUM(payable_amount), 0) FROM claims WHERE status = ?",
+                               ("approved",)).fetchone()
+        estimate = con.execute("SELECT COALESCE(SUM(estimate_amount), 0) FROM claims WHERE status IN (?,?,?,?,?)",
+                               OPEN_STATUSES).fetchone()[0]
+    finally:
+        con.close()
+    total, open_total = sum(by_status.values()), sum(by_status.get(s, 0) for s in OPEN_STATUSES)
+
+    if any(c.isalpha() and not c.isascii() for c in question):
+        return decline()  # a word in another script would be skipped by the word check below
+    words = set(re.findall(r"[a-z0-9]+", q))
+    content = words - FILLER
+    money, counting = bool(words & MONEY), bool(words & COUNT)
+
+    def only(allowed):
+        return bool(content) and content <= allowed
+
+    def waiting_for_payment():
+        lead = f"{approved[0]:,} claims are approved and waiting for payment"
+        if counting and not money:
+            return reply(lead + ".", approved[0], ["database: claims"])
+        return reply(f"{lead}, {rupees(approved[1])} in total.", rupees(approved[1]) if money else None,
+                     ["database: claims"])
+
+    def open_estimate():
+        return reply(f"Open claims are estimated at {rupees(estimate)} in total, across {open_total:,} claims.",
+                     rupees(estimate), ["database: claims"])
+
+    for name, (core, extra) in TOPICS.items():
+        if content & words_of(core) and only(words_of(core) | words_of(extra)):
+            m = {x["name"]: x for x in build(data_dir, live=True)["metrics"]}[name]
+            parts = "; ".join(f"{k}: {v}" for k, v in m["breakdown"])
+            lead = {"Disputed claims": "{value} {unit} have a grievance.",
+                    "Payment exceptions": "{value} payment exception cases.",
+                    "Turnaround time": "{value} {unit} from intimation to first payment (a proxy).",
+                    "Source coverage": "{value} {unit}.",
+                    "Operating cost": "{value} {unit}, assumed, with no billing data."}[name]
+            return reply(f"{lead.format(value=m['value'], unit=m['unit'])} {parts}.", None, [m["source"]])
+
+    not_paid = re.search(r"\bnot (?:yet |been )*paid\b", q)
+    if "not" in content and not not_paid:
+        return decline()
+    if only(WAITING | PAY | {"approved", "not"}) and (not_paid or content & {"unpaid", "outstanding"}
+                                                     or (content & WAITING and content & PAY)
+                                                     or (money and content & WAITING)):
+        return waiting_for_payment()
+    if only(ESTIMATE | {"open"}) and content & ESTIMATE:
+        return open_estimate()
+    if only(OPEN_WORDS):
+        if money:
+            return open_estimate()
+        parts = "; ".join(f"{s}: {by_status.get(s, 0):,}" for s in OPEN_STATUSES)
+        return reply(f"{open_total:,} claims are open. {parts}.", open_total, ["database: claims"])
+    if only({"pay", "paid", "payment", "payments", "payout", "payouts", "made", "recorded", "settled"}) and (
+            content & {"pay", "paid", "payment", "payments", "payout", "payouts"}):
+        if counting and not money:
+            if content & {"payments", "payouts"}:
+                return reply(f"{paid[1]:,} payments are recorded.", paid[1], ["database: payments"])
+            return reply(f"{paid[2]:,} claims have a recorded payment.", paid[2], ["database: payments"])
+        return reply(f"{rupees(paid[0])} has been paid, in {paid[1]:,} payments on {paid[2]:,} claims.",
+                     rupees(paid[0]), ["database: payments"])
+    if only({"waiting", "referred", "manager", "managers"}) and (
+            "referred" in content or ("waiting" in content and content & {"manager", "managers"})):
+        content = {"referred"}
+    if only(set(STATUS_LABELS) | {"open"}) and content & set(STATUS_LABELS):
+        if money:
+            if content == {"approved"}:
+                return waiting_for_payment()
+            if content == {"settled"}:
+                return reply(f"{rupees(paid[0])} has been paid, in {paid[1]:,} payments.", rupees(paid[0]),
+                             ["database: payments"])
+            return decline()
+        named = [(by_status.get(s, 0), label) for s, label in STATUS_LABELS.items() if s in content]
+        if "open" in content:
+            named.insert(0, (open_total, "open"))
+        parts = "; ".join(f"{n:,} {label}" for n, label in named)
+        return reply(f"Of {total:,} claims: {parts}.", named[0][0] if len(named) == 1 else None, ["database: claims"])
+    if only(words_of("summary overview headline headlines dashboard figures numbers doing key")):
+        metrics = build(data_dir, live=True)["metrics"]
+        parts = "; ".join(f"{m['name']}: {m['value']} {m['unit']}" for m in metrics)
+        return reply(parts + ".", None, ["database: claims, payments, grievances"])
+    listed = words_of("volume volumes status statuses breakdown filed registered lodged received")
+    if not money and content <= listed and words & (words_of("claim claims") | listed):
+        parts = "; ".join(f"{k}: {v:,}" for k, v in sorted(by_status.items(), key=lambda kv: -kv[1]))
+        return reply(f"{total:,} claims in all. {parts}.", total, ["database: claims"])
+    return decline()
+
 
 if __name__ == "__main__":
     snap = build()

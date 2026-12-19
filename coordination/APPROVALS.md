@@ -23,3 +23,6 @@ APR-007 dispatch index derived from the exact batch quotes above. APPROVE G4 TAS
 | 19 Dec 08:01 | G7 | APR-008 | "APPROVE G7: Cloud Run" | Make the app public-ready; the human runs the deploy from Cloud Shell |
 | 19 Dec 08:01 | G4 | DEMO-UI-001 | "APPROVE G4 DEMO-UI-001" | Merge the supplied UI; keep only if score and access tests still pass |
 | 19 Dec 08:01 | Submission | RQ14 | "Form sent" | Human confirmation that the repository form was submitted |
+| 19 Dec 13:29 | G4 | UI-DOCK-001 | "APPROVE G4 UI-DOCK-001" | Selected in a PM question: finish the Lane dock for all personas, then independent review, tests and a check of every persona. CXO agent answers "Totals only (Recommended)": counts and aggregate amounts, no individual claims or personal data. |
+| 19 Dec 13:29 | PUSH and deploy | UI-DOCK-001 | "Push and deploy" | Selected in a PM question that said the 09:00 deadline had passed: after review and tests pass, update the public repository and live site for this dock only. |
+| 19 Dec 13:40 | G4, PUSH and deploy | FRAUD-001 | "APPROVE G4 FRAUD-001, push and deploy" | Claims managers can ask which or how many claims are flagged; executives and customers refused; SIU reports stay unopened. Push and deploy with the dock after review and tests pass. |

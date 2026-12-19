@@ -7,6 +7,8 @@ from payable import INTENT, refuse, reply
 
 
 def _count(question, caller, data_dir):
+    if re.search(r"fraud|flag", question, re.I):  # includes "unflagged"
+        return None  # this counter knows nothing about flags, so it must not answer a question that names one
     if not re.search(r"\b(?:how many|count|number of)\b.*\bclaims\b", question, re.I):
         return None
     if re.search(r"\b(?:waiting|pending|awaiting|referred|referrals)\b", question, re.I) and re.search(
@@ -60,7 +62,73 @@ def _remarks(data_dir, number):
     return reply(" ".join(facts), sources=source)
 
 
+# Fraud flags: the database column only. The password-protected SIU report is never opened, and questions
+# about the rules or the reason for a flag are left to the other handlers.
+FLAG = re.compile(r"\bfraud(?:[ _-]?flag(?:s|ged)?)?\b|\bflagged\b", re.I)
+NOT_A_FLAG_LOOKUP = re.compile(r"\bsiu\b|investigat|\b(?:why|when|should|raised?|signals?|rules?|criteria|reasons?)\b", re.I)
+FLAG_WORDS = set("""a an the of on in for to and or is are was were be been do does did have has there any all me us our
+we i can you please show list give tell what which how many much number count total currently now so far with as
+claims claim fraud flag flags flagged open closed settled rejected approved assessed surveyed intimated referred
+status their them those these this that it my whether if kya hai""".split())
+
+
+def _flags(question, caller, data_dir):
+    """Answers only a plain fraud-flag lookup: every word must belong to one. Anything more (a condition, a
+    negation, another subject) is left to the other handlers, which never count flags."""
+    q = question.lower()
+    if not FLAG.search(q) or NOT_A_FLAG_LOOKUP.search(q):
+        return None
+    numbers = set(access.CLAIMS.findall(question.upper()))
+    if numbers and re.search(r"\b(?:status|phone|mobile|e-?mail|payable|amount|paid|remarks?)\b", q):
+        return None  # another field is asked too: the field handler answers both, under the same access rule
+    listing = not numbers and re.search(r"\bclaims\b|\bhow many\b|\b(?:which|any) claim\b", q)
+    own = caller["role"] == "customer" and re.search(r"\bclaim\b", q)
+    if not (numbers or listing or own):
+        return None
+    cities = [c for c in db.loss_cities(data_dir) if c and re.search(rf"\b{re.escape(c.lower())}\b", q)]
+    rest = access.CLAIMS.sub(" ", question.upper()).lower()
+    words = set(re.findall(r"[a-z]+", rest)) - {w for c in cities for w in c.lower().split()}
+    plain = not (words - FLAG_WORDS or re.search(r"\d", rest)
+                 or any(c.isalpha() and not c.isascii() for c in question))
+    if not (plain or "fraud" in q):
+        return None
+    if caller["role"] != "claims_manager":
+        return refuse("Only a claims manager can access that field.")
+    if not plain or len(numbers) > 1 or len(cities) > 1:
+        return None
+    if numbers:
+        number = numbers.pop()
+        row = access.claim_for(data_dir, caller, number)
+        if not row:
+            return None
+        flagged = bool(row["fraud_flag"])
+        text = (f"Yes, claim {number} is flagged for fraud." if flagged
+                else f"No, claim {number} is not flagged for fraud.")
+        return reply(text, "yes" if flagged else "no", ["database: claims"])
+    named = words & {"open", "closed", "settled", "rejected", "approved", "assessed", "surveyed", "intimated",
+                     "referred"}
+    if len(named) > 1:
+        return reply("Please ask about one claim status at a time.")
+    closed = ("settled", "rejected")
+    rows = db.flagged_claims(data_dir, cities[0] if cities else None)
+    label = ""
+    if named:
+        state = named.pop()
+        keep = {"open": lambda s: s not in closed, "closed": lambda s: s in closed}.get(state, lambda s: s == state)
+        rows = [r for r in rows if keep(r["status"])]
+        label = state + " "
+    where = f" in {cities[0]}" if cities else ""
+    lead = f"{len(rows)} {label}claims{where} are flagged for fraud"
+    if not label:
+        lead += f", {sum(1 for r in rows if r['status'] not in closed)} of them open"
+    listed = " The claims: " + ", ".join(f"{r['claim_no']} ({r['status']})" for r in rows) + "." if rows else ""
+    return reply(lead + "." + listed, len(rows), ["database: claims"])
+
+
 def route(question, caller, data_dir):
+    flags = _flags(question, caller, data_dir)
+    if flags is not None:
+        return flags
     count = _count(question, caller, data_dir)
     if count is not None:
         return count

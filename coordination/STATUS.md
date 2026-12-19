@@ -34,3 +34,9 @@ Claude PM resumed. Push, G7 Cloud Run and G4 DEMO-UI-001 approved. Form sent (hu
 
 ## 19 Dec 08:31: live
 Cloud Run service fde-academy-hackathon-ragnarok (asia-south1) deployed by PM in the owner's Cloud Shell at the owner's request: https://fde-academy-hackathon-ragnarok-157672971435.asia-south1.run.app . Live scorer 107/110 (E7 fails). lanesure.work.gd redirects there (DNSExit URL forwarding). Older service "lanesure" still running.
+
+## 19 Dec 13:24: UI-DOCK-001 proposed, awaiting owner
+Handover HO-UI-DOCK-001-EXT received (all fields filled). Requirement: Lane agent docked (about 35% of the window) for customer, claims executive, claims manager and CXO, with no page content hidden. Partly built in app/static/lanesure.html, uncommitted; layout check only, tests, scorer, REV and QA not run. Needs G4, CXO agent scope and a decision on push/deploy after the deadline. Nothing approved yet.
+
+## 19 Dec 13:47: UI-DOCK-001 and FRAUD-001 verified
+REV: PASS_WITH_OBSERVATIONS for both (one LOW item open: "flagged" without "fraud" plus a status question returns the status only). tests/ 231 and evaluations/b4 33 PASS, scorer 107/110, browser checks for every persona. Committed and pushed under the recorded approvals; live deploy waits for the owner to authorize Cloud Shell. Uncommitted doc edits and video files from another session were left alone.

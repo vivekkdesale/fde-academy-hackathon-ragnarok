@@ -6,7 +6,7 @@ Staff        Demo accounts mapped to real staff records. The role comes from sta
              claims_executive or claims_manager. Their questions go to /ask as that user.
 Stakeholder  Demo accounts for a CXO and an observer (no directory record), or a staff record whose
              role is head_of_claims. They see only the executive view (aggregates, computed live from the
-             read-only database) and cannot use /ask.
+             read-only database) and cannot use /ask. Their Lane dock answers with totals only.
 
 The browser never sends a user id or role to /ask: the server takes both from the session.
 Routes stay off unless DEMO_SESSION_SECRET is set, so the scorer and the hidden test never see them.
@@ -261,8 +261,10 @@ def install(app, ask_fn, ask_model, data_dir):
     @app.post("/demo/ask")
     def demo_ask(body: DemoAsk, request: Request):
         s = session(request)
+        if s["kind"] == "stakeholder":  # totals only; never reaches /ask or an individual record
+            return cxo_snapshot.answer(body.question, data_dir)
         if s["kind"] not in ("customer", "staff"):
-            raise HTTPException(403, "Stakeholder accounts see the executive view only.")
+            raise HTTPException(403, "This account can't use the assistant.")
         req = ask_model(question=body.question, user={"id": s["user_id"], "role": s["role"]},
                         conversation_id=body.conversation_id)
         result = ask_fn(req)

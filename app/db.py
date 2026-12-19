@@ -68,6 +68,14 @@ def claim_count(data_dir, status, city=None):
                 (status, city))["n"]
 
 
+def flagged_claims(data_dir, city=None):
+    """Claims with the fraud flag set. Only the claims-manager path may call this."""
+    sql = "SELECT claim_no, status FROM claims WHERE fraud_flag = 1"
+    if city:
+        return _rows(data_dir, sql + " AND loss_city = ? ORDER BY claim_no", (city,))
+    return _rows(data_dir, sql + " ORDER BY claim_no", ())
+
+
 def loss_cities(data_dir):
     return [r["loss_city"] for r in _rows(data_dir, "SELECT DISTINCT loss_city FROM claims "
                                          "WHERE loss_city IS NOT NULL", ())]
