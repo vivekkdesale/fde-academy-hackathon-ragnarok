@@ -107,3 +107,27 @@ The matrix's new "V" claims for B1, B2, D1, F8, B5 and B7 match `.venv/phase1_in
 |---|---|---|
 | CL-26-0003235 cashless at G-114 after suspension | **CONFIRMED** | `claims.csv` line 934: flood_body, Pune, loss 23 Nov, intimated 8 Dec, G-114, cashless, assessed. `bulletin_2026-11-16` suspends G-114 from 12 Nov. No reinstatement in the 14 Dec bulletin; for the other later bulletins I rely on DE §3.4. The answer on this claim should state the disagreement (LOW; D4 itself is unaffected) |
 | 14 Dec bulletin says v5 is "being finalised" (A1) | **CONFIRMED, no ruling needed** | The bulletin says so. The v5 PDF is effective 15 December and its F1 says 48 hours. A bulletin only reports and the document is followed (Manual 1.9, 2.9). Cite v5 F1; the value is the same as v4 F1. DATA_DISCOVERY open question 2 can close |
+
+---
+
+# DEMO-UI-001 review (REV, G4 per APR-008)
+
+**Outcome: PASS_WITH_OBSERVATIONS**, with one HIGH exposure that follows from the official API and needs the human to accept and disclose it. Read tool only: nothing run, so the approval's condition that score and access tests still pass is NOT_EXECUTED by me. Read: app.py, demo_ui.py, cxo_snapshot.py, lanesure.html, access.py, complex_docs.py, Dockerfile, deploy.sh, .dockerignore, .gitignore. Other route modules not read.
+
+**Finding 1 (submission form) is now CLOSED:** APPROVALS.md, 08:01, human: "Form sent".
+
+| ID | Severity | Finding and evidence | Fix |
+|---|---|---|---|
+| D1 | HIGH (by contract) | In public mode `POST /ask` believes the sent id and role (app.py:366-370; access.py:9-16). Anyone with the URL can send `ST-031` + `claims_manager` and get manager access (full contacts, fraud flags), or any customer ID. The demo passwords and customer verification therefore protect only the pages, not the data. The data is synthetic | API.md requires it, so no change for scoring. Human accepts; README and video must not present the login as data protection; take the service down after judging. Never use with real data |
+| D2 | MEDIUM | deploy.sh:10-28 gives `exec1`, `manager1` and `cxo` the same password, so anyone handed the CXO or executive login also has the manager's | Separate passwords, or share none |
+| D3 | LOW | Login throttle counts failures after the check, so parallel requests can exceed 5 (demo_ui.py:117-130, 181-188); the `fails` map is never pruned. Unknown login names are hashed twice (line 185), a timing hint | Count before checking; use a fixed dummy hash |
+| D4 | LOW | Logout only deletes the cookie; a copied token stays valid 8 hours (demo_ui.py:132-135, 211-214) | Accept for the demo |
+| D5 | LOW | Public `/ask` has no length or rate limit (app.py:72-75, 367) on a single instance (deploy.sh:36): a flood can stop it during judging | Cap question length |
+| D6 | LOW | `/static/` needs no sign-in (app.py:34, 238). `app/static/cxo_snapshot.json`, if generated, would expose the stakeholder figures. It was not present when read | Do not generate it into `static/` |
+| D7 | INFORMATIONAL | `/docs` and `/openapi.json` are public and list the `/demo` routes, with no CSP on `/docs`. Fonts load from Google; browser voice input may send audio to the browser vendor. The login page says "sample executive view" although it is live | Mention voice in README; fix the wording |
+
+**Checked, no defect found**
+- **Public mode:** only `/`, `/staff`, `/ask`, `/health`, `/docs`, `/openapi.json`, `/demo/*`, `/static/*`; `/login`, `/session`, `/dictate` are blocked (app.py:226-239). Same-origin check on `/demo` POSTs; SameSite strict, HttpOnly, Secure set by deploy.sh.
+- **Demo access:** `/demo/ask` takes id and role from the signed session; customer claims filtered by owner; dashboard staff only, fraud flag manager only; summary stakeholder only and aggregate.
+- **XSS:** every server string put into `innerHTML` passes `esc`; typed text uses `textContent`; the script is pinned by CSP hash.
+- **Secrets:** none hard-coded in the files read. The session secret and hashes are made at deploy time; `.dockerignore` excludes dot-files (so `.env`) and the IT export that holds the SIU password, and the Dockerfile asserts the export is absent. The values are visible to anyone with access to the cloud project.

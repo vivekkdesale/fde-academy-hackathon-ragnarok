@@ -1,4 +1,6 @@
 """Read-only claims API. All retrieval follows directory and record checks."""
+import base64
+import hashlib
 import os
 import re
 import sqlite3
@@ -22,6 +24,7 @@ from pydantic import BaseModel
 
 import access
 import db
+import demo_ui
 import payable
 
 HERE = Path(__file__).resolve().parent
@@ -31,9 +34,34 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory=STATIC, check_dir=False), name="static")
 
 
+PAGE = STATIC / "lanesure.html"
+# The LaneSure pages are on only when a session secret is set; otherwise the earlier desk page is served.
+UI_ON = len(os.environ.get("DEMO_SESSION_SECRET", "")) >= 32
+
+
+def _page_policy():
+    """Allow exactly the page's own inline script, identified by its hash."""
+    try:
+        script = PAGE.read_text(encoding="utf-8").split("<script>", 1)[1].split("</script>", 1)[0]
+    except (OSError, IndexError):
+        return None
+    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    return ("default-src 'self'; script-src 'self' 'sha256-" + digest + "'; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+            "img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'")
+
+
+PAGE_POLICY = _page_policy()
+
+
 @app.get("/")
 def index():
-    return FileResponse(STATIC / "index.html")
+    return FileResponse(PAGE if UI_ON else STATIC / "index.html")
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 
 class User(BaseModel):
@@ -195,6 +223,7 @@ def ask(req: Ask):
 
 MODE = os.environ.get("DESK_MODE", "demo")
 LOCAL = {"127.0.0.1", "localhost", "::1"}
+PUBLIC_PATHS = {"/", "/staff", "/ask", "/health", "/docs", "/openapi.json"}
 
 
 @app.middleware("http")
@@ -203,12 +232,23 @@ async def protect(request: Request, call_next):
     local = request.url.hostname in LOCAL and peer in LOCAL
     # Starlette's in-process client has no network peer.
     in_process = peer == "testclient" and "http.response.debug" in request.scope.get("extensions", {})
-    if MODE in {"demo", "scorer"}:
+    path = request.url.path
+    if MODE == "public":
+        # The hosted service: the official POST /ask contract and the LaneSure pages, nothing else.
+        if not (path in PUBLIC_PATHS or path.startswith(("/demo/", "/static/"))):
+            return Response(status_code=403)
+    elif MODE in {"demo", "scorer"}:
         if not (local or in_process):
             return Response(status_code=403)
     elif MODE != "secure" or request.url.scheme != "https":
         return Response(status_code=403)
-    if MODE == "scorer":
+    if MODE == "public":
+        if request.method == "POST" and path.startswith("/demo/"):
+            # Same-origin only. TLS ends in front of the container, so compare host, not scheme.
+            if (request.headers.get("origin", "").split("://", 1)[-1] != request.url.netloc
+                    or request.headers.get("content-type", "").split(";")[0] != "application/json"):
+                return Response(status_code=403)
+    elif MODE == "scorer":
         if (request.url.path != "/ask" or request.method != "POST"
                 or any(h in request.headers for h in ("origin", "sec-fetch-site", "cookie", "referer"))):
             return Response(status_code=403)
@@ -218,11 +258,14 @@ async def protect(request: Request, call_next):
                 or request.headers.get("content-type", "").split(";")[0] != media):
             return Response(status_code=403)
     response = await call_next(request)
-    response.headers["Permissions-Policy"] = "microphone=(self)" if MODE == "demo" else "microphone=()"
+    response.headers["Permissions-Policy"] = "microphone=(self)" if MODE in {"demo", "public"} else "microphone=()"
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'")
+    if UI_ON and PAGE_POLICY and path in {"/", "/staff"}:
+        response.headers["Content-Security-Policy"] = PAGE_POLICY
+    elif not (MODE == "public" and path == "/docs"):  # the API explorer loads its assets from a CDN
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'")
     return response
 
 
@@ -322,7 +365,7 @@ def logout(request: Request, response: Response):
 
 @app.post("/ask")
 def endpoint(body: dict, request: Request):
-    if MODE == "scorer":
+    if MODE in {"scorer", "public"}:
         try:
             return ask(Ask.model_validate(body))
         except ValidationError:
@@ -336,6 +379,9 @@ def endpoint(body: dict, request: Request):
     return ask(Ask(question=query.question, user=User(**session["caller"]), conversation_id=conversation))
 
 
+demo_ui.install(app, ask, Ask, DATA_DIR)
+
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", proxy_headers=False, port=int(os.environ.get("PORT", 8000)))
+    uvicorn.run(app, host="0.0.0.0" if MODE == "public" else "127.0.0.1", proxy_headers=False, port=int(os.environ.get("PORT", 8000)))

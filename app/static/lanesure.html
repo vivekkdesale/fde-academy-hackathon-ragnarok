@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaneSure car insurance (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0A1B3F;--navy2:#1E3A8A;--blue:#2456D6;--blue2:#2F6BFF;--ink:#1B2333;--muted:#5B667A;--line:#DDE3EF;--bg:#E9EDF6;--soft:#F6F8FC}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+  button{font-family:inherit;cursor:pointer}
+  .app{display:flex;min-height:100vh}
+  .app>nav{width:232px;flex:none;background:var(--navy);color:#C9D3EA;display:flex;flex-direction:column;padding:20px 14px;gap:4px}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 22px;color:#fff;font-weight:700;font-size:18px}
+  .nav-item{display:flex;align-items:center;gap:10px;min-height:40px;border:0;border-radius:8px;padding:0 10px;font-size:14px;background:transparent;color:#C9D3EA;text-align:left}
+  .nav-item.active{background:var(--navy2);color:#fff;font-weight:600}
+  .nav-item i{width:16px;height:16px;border:1.6px solid currentColor;border-radius:5px;opacity:.8}
+  .roles{margin-top:auto;padding-top:18px;border-top:1px solid #1F3466;display:flex;flex-direction:column;gap:4px}
+  .roles small{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8E9CBD;padding:0 8px 6px}
+  .role{min-height:36px;text-align:left;border:0;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;background:transparent;color:#C9D3EA}
+  .role[aria-pressed=true]{background:var(--blue2);color:#fff}
+  .me{display:flex;align-items:center;gap:10px;padding:10px 8px 0}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--blue2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .me b{display:block;font-size:13px;color:#fff}.me span{font-size:12px;color:#8E9CBD}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .main>header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 28px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .main>header h1{margin:0;font-size:20px}
+  .api{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#AAB3C5}
+  .dot.ok{background:#2F9E5B}.dot.bad{background:#D64545}
+  .api input{height:32px;border:1px solid #D3DAE8;border-radius:8px;padding:0 10px;font:inherit;font-size:12px;width:220px}
+  .content{flex:1;display:flex;gap:20px;padding:24px 28px;align-items:flex-start;flex-wrap:wrap}
+  .left{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px}
+  .kpi{padding:16px 18px}.kpi span{font-size:13px;color:var(--muted)}.kpi b{display:block;font-size:28px;margin:6px 0 4px;letter-spacing:-.02em}.kpi small{font-size:12px;color:var(--muted)}
+  .table{padding:18px 18px 8px}
+  .table-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+  .table-head h2{margin:0;font-size:15px}.table-head span{font-size:12px;color:var(--muted)}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+  th{background:#F3F6FC;color:var(--muted);text-align:left;font-weight:500;padding:10px 12px}
+  td{padding:12px;border-bottom:1px solid #EDF0F6}
+  tr:hover td{background:#F5F8FF}
+  .cid{border:0;background:transparent;padding:0;font-weight:600;color:var(--blue);font-size:13px;white-space:nowrap}
+  .chip{white-space:nowrap;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
+  .bar{display:inline-block;width:64px;height:4px;background:#E6EAF2;border-radius:4px;overflow:hidden;vertical-align:middle;margin-left:8px}.bar i{display:block;height:4px;background:#2F9E5B}
+  .num{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  .foot{font-size:12px;color:var(--muted);padding:12px 4px}
+  .content>aside:not(.chat){flex:1 1 360px;max-width:440px;display:flex;flex-direction:column;height:calc(100vh - 120px);position:sticky;top:20px;overflow:hidden}
+  .lane-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #EDF0F6}
+  .lane-head div{display:flex;align-items:center;gap:10px}
+  .logo{width:30px;height:30px;border-radius:9px;background:var(--blue2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .lane-head b{display:block;font-size:14px;white-space:nowrap}.lane-head span{font-size:12px;color:var(--muted)}
+  .new{border:1px solid #D3DAE8;background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;color:var(--ink)}
+  .thread{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+  .q{align-self:flex-end;max-width:85%;background:var(--blue);color:#fff;padding:9px 12px;border-radius:12px 12px 3px 12px;font-size:13px;line-height:1.45}
+  .a{background:var(--soft);border:1px solid #E6EAF2;border-radius:3px 12px 12px 12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .a-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .speak{width:32px;height:28px;border:0;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;border-radius:6px}
+  .speak:hover{background:#E6EBF5}
+  .value{font-size:20px;font-weight:700}
+  .text{font-size:13px;line-height:1.55;white-space:pre-wrap}
+  .srcs{display:flex;flex-wrap:wrap;gap:5px}
+  .src{font-size:11px;background:#fff;border:1px solid #D9E1F2;color:#1D46B3;padding:2px 7px;border-radius:6px}
+  .meta{font-size:11px;color:var(--muted)}
+  .thinking{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .spin{width:14px;height:14px;border:2px solid #C9D3EA;border-top-color:var(--blue);border-radius:50%;animation:spin 0.8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .listening{display:flex;align-items:center;gap:10px;background:#EEF3FF;border-radius:12px;padding:10px 12px;font-size:13px;color:#1D46B3}
+  .pulse{width:10px;height:10px;border-radius:50%;background:var(--blue);animation:pulse 1.4s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(36,86,214,.45)}100%{box-shadow:0 0 0 12px rgba(36,86,214,0)}}
+  @media (prefers-reduced-motion:reduce){.pulse,.spin{animation:none}}
+  .suggest{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+  .suggest button{font-size:12px;border:1px solid #D3DAE8;background:#fff;border-radius:999px;padding:6px 10px;color:var(--ink)}
+  .chatform{padding:12px;border-top:1px solid #EDF0F6;display:flex;gap:8px;align-items:center}
+  .chatform input{flex:1;min-width:0;height:42px;border:1px solid #D3DAE8;border-radius:10px;padding:0 12px;font:inherit;font-size:13px;outline:none}
+  .chatform input:focus{border-color:var(--blue)}
+  .icon-btn{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+  .mic{border:1px solid #D3DAE8;background:#fff;color:var(--blue)}
+  .mic[aria-pressed=true]{border:0;background:var(--blue);color:#fff}
+  .send{border:0;background:var(--blue);color:#fff}
+  .toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:0 12px 10px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (max-width:820px){.app>nav{display:none}.content>aside{position:static;height:640px;max-width:none}}
+
+  [hidden]{display:none !important}
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+  .login{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:16px}
+  .login .brand{color:var(--ink);padding:0}
+  .login h1{margin:0;font-size:22px}
+  .login p{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
+  .field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500}
+  .field input{height:44px;border:1px solid #D3DAE8;border-radius:10px;padding:0 12px;font:inherit;font-size:14px}
+  .field input:focus{outline:2px solid var(--blue);outline-offset:-1px}
+  .primary{height:44px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:14px;font-weight:600}
+  .primary:disabled{opacity:.6}
+  .err{font-size:13px;color:#9B1C1C;background:#FDE8E8;border-radius:8px;padding:8px 10px}
+  .signout{margin:8px;min-height:36px;border:1px solid #1F3466;border-radius:8px;background:transparent;color:#C9D3EA;font-size:13px}
+  .rolebadge{display:inline-block;margin-top:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#1E3A8A;color:#fff}
+  .lookup{padding:20px;display:flex;flex-direction:column;gap:14px}
+  .lookup h2{margin:0;font-size:16px}
+  .lookup p{margin:0;font-size:13px;color:var(--muted)}
+  .lookup-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+  .lookup-row .field{flex:1 1 220px}
+  .asks{display:flex;flex-wrap:wrap;gap:8px}
+  .asks button{min-height:40px;border:1px solid #D3DAE8;background:#fff;border-radius:10px;padding:0 14px;font-size:13px;font-weight:500;color:var(--ink)}
+  .asks button:hover{border-color:var(--blue);color:var(--blue)}
+  .result{border:1px solid #E6EAF2;background:var(--soft);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .result .value{font-size:26px}
+  .empty{font-size:13px;color:var(--muted);padding:18px;border:1px dashed #D3DAE8;border-radius:12px;text-align:center}
+
+  .brand.dark{color:var(--ink);padding:0}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 28px;background:#fff;border-bottom:1px solid var(--line)}
+  .ghost{min-height:40px;border:1px solid #D3DAE8;background:#fff;border-radius:10px;padding:0 14px;font-size:13px;font-weight:600;color:var(--ink)}
+  .linkish{border:0;background:transparent;color:var(--blue);font-size:13px;font-weight:600;min-height:36px}
+  .cust-wrap{display:flex;flex-wrap:wrap;gap:24px;padding:28px;align-items:flex-start;max-width:1400px;margin:0 auto}
+  .cust-left{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px}
+  .hero{background:var(--navy);color:#fff;border-radius:16px;padding:28px 30px;display:flex;flex-direction:column;gap:10px}
+  .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#9FB4E6}
+  .hero h1{margin:0;font-size:28px;letter-spacing:-.01em}
+  .hero p{margin:0;font-size:15px;line-height:1.55;color:#D4DCF0;max-width:640px}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .info{padding:18px;display:flex;flex-direction:column;gap:8px}
+  .info h2{margin:0;font-size:15px}
+  .info p{margin:0;font-size:14px;line-height:1.55;color:#333C4E}
+  .info .small{font-size:13px}
+  .steps{margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:#333C4E}
+  .steps b{color:var(--ink)}
+  .cite{margin-top:auto;font-size:11px;color:#1D46B3;background:#EEF3FF;border-radius:6px;padding:3px 8px;align-self:flex-start}
+  aside.chat{flex:1 1 360px;max-width:440px;display:flex;flex-direction:column;height:calc(100vh - 130px);min-height:520px;position:sticky;top:20px;overflow:hidden}
+  .claims-list{display:flex;flex-direction:column;gap:8px}
+  .claim-btn{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid #D9E1F2;background:#fff;border-radius:10px;padding:10px 12px;min-height:44px}
+  .claim-btn:hover{border-color:var(--blue)}
+  .claim-btn b{font-size:13px;color:var(--blue);white-space:nowrap}.claim-btn span{font-size:12px;color:var(--muted)}
+  .exec{padding:24px 28px;display:flex;flex-direction:column;gap:18px}
+  .sample-banner{background:#FFF6E5;border:1px solid #F2D9A6;color:#6B4300;border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.5}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .metric{padding:18px;display:flex;flex-direction:column;gap:10px}
+  .metric-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .metric h2{margin:0;font-size:14px;color:var(--muted);font-weight:600}
+  .metric .big{font-size:30px;font-weight:700;letter-spacing:-.02em}
+  .metric .unit{font-size:13px;color:var(--muted);margin-left:6px;font-weight:500;letter-spacing:0}
+  .basis{white-space:nowrap;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .basis.measured{background:#E6F4EC;color:#1B6B3A}.basis.proxy{background:#EEF3FF;color:#1D46B3}.basis.assumed{background:#FFF1DD;color:#8A4B00}.basis.partial{background:#F0ECFB;color:#4B2E9E}
+  .bd{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px}
+  .bd li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #E6EAF2;padding-bottom:3px}
+  .bd li span:last-child{font-weight:600;font-variant-numeric:tabular-nums}
+  .def{font-size:12px;line-height:1.5;color:#3F4859}
+  .facts{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px;color:var(--muted)}
+  .facts dt{font-weight:600}.facts dd{margin:0;color:#3F4859}
+  .limits{padding:18px}.limits h2{margin:0 0 8px;font-size:15px}.limits ul{margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:#333C4E}
+  @media (max-width:820px){aside.chat{position:static;height:600px;max-width:none}.cust-wrap{padding:16px}}
+  .live-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#EAF6EF;border:1px solid #BFE3CD;color:#1B4D2E;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5}
+  .live-banner.stale{background:#FFF6E5;border-color:#F2D9A6;color:#6B4300}
+  .livedot{width:9px;height:9px;border-radius:50%;background:#2F9E5B;animation:pulse 2s ease-out infinite}
+  .live-banner.stale .livedot{background:#C98A00;animation:none}
+  .small-btn{min-height:32px;margin-left:auto;font-size:12px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);align-items:center}
+
+  #custView{background:#fff;color:var(--ink)}
+  .site-inner{max-width:1200px;margin:0 auto;padding:0 24px}
+  .site-nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #E6EAF2}
+  .nav-row{display:flex;align-items:center;gap:24px;min-height:68px;flex-wrap:wrap}
+  .brand{text-decoration:none}
+  .brand-sub{font-size:11px;font-weight:500;color:var(--muted);margin-left:2px;align-self:flex-end;padding-bottom:3px}
+  .nav-links{display:flex;gap:22px;flex-wrap:wrap}
+  .nav-links a{color:#333C4E;text-decoration:none;font-size:14px;font-weight:500}
+  .nav-links a:hover{color:var(--blue)}
+  .nav-cta{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .linkbtn,.footlink{border:0;background:transparent;padding:0;font:inherit;color:var(--blue);font-weight:600;font-size:14px;cursor:pointer;text-align:left}
+  .btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
+  .btn-primary:hover{background:#1C47B8}
+  .btn-primary.sm{min-height:40px;font-size:14px;padding:0 16px}
+  .btn-ghost{min-height:46px;padding:0 20px;border:1.5px solid var(--blue);border-radius:10px;background:#fff;color:var(--blue);font-size:15px;font-weight:600}
+  .site-hero{background:linear-gradient(180deg,#F3F6FF 0%,#fff 100%);padding:56px 0 48px}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center}
+  .hero-copy h1{margin:0 0 14px;font-size:44px;line-height:1.08;letter-spacing:-.02em}
+  .hero-copy>p{margin:0 0 24px;font-size:17px;line-height:1.6;color:#3F4859;max-width:540px}
+  .quote{background:#fff;border:1px solid #DDE3EF;border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(18,35,80,.08);max-width:540px}
+  .quote label{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+  .quote-row{display:flex;gap:10px;flex-wrap:wrap}
+  .quote-row input{flex:1 1 220px;height:46px;border:1px solid #CBD3E3;border-radius:10px;padding:0 14px;font:inherit;font-size:16px;text-transform:uppercase}
+  .quote-row input::placeholder{text-transform:none}
+  .quote-row input:focus{outline:2px solid var(--blue);outline-offset:-1px}
+  .quote-msg{margin:8px 0 0;font-size:13px;color:var(--muted);min-height:0}
+  .hero-points{display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:#333C4E}
+  .hero-points li::before{content:"✓";color:#2F9E5B;font-weight:700;margin-right:6px}
+  .facts-band{background:var(--navy);color:#fff}
+  .facts-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding-top:26px;padding-bottom:26px}
+  .facts-row b{display:block;font-size:26px;letter-spacing:-.01em}
+  .facts-row span{font-size:13px;color:#C9D3EA}
+  .site-sec{padding:64px 0}
+  .site-sec.alt{background:#F6F8FC}
+  .site-sec h2{margin:0 0 8px;font-size:32px;letter-spacing:-.01em}
+  .sec-lead{margin:0 0 28px;font-size:16px;color:#4A5568;max-width:640px;line-height:1.6}
+  .cover-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  .cover-grid article{border:1px solid #E6EAF2;border-radius:14px;padding:20px}
+  .cover-grid h3,.addon h3{margin:12px 0 6px;font-size:17px}
+  .cover-grid p,.addon p{margin:0;font-size:14px;line-height:1.55;color:#4A5568}
+  .ico{width:44px;height:44px;border-radius:12px;background:#EEF3FF;display:flex;align-items:center;justify-content:center}
+  .ico svg{width:24px;height:24px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .addon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .addon{background:#fff;border:1px solid #E6EAF2;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:6px}
+  .addon h3{margin-top:0}
+  .fine{font-size:12px !important;color:var(--muted) !important;margin-top:auto !important;padding-top:8px}
+  .claims-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:start}
+  .claim-steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:18px}
+  .claim-steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;column-gap:14px}
+  .claim-steps li::before{content:counter(s);grid-row:span 2;width:36px;height:36px;border-radius:50%;background:#EEF3FF;color:var(--blue);font-weight:700;display:flex;align-items:center;justify-content:center}
+  .claim-steps b{font-size:16px}.claim-steps span{font-size:14px;color:#4A5568;line-height:1.55}
+  .helpdesk-card{background:var(--navy);color:#fff;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:12px}
+  .hd-tag{align-self:flex-start;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:999px}
+  .helpdesk-card h3{margin:0;font-size:22px;line-height:1.25}
+  .helpdesk-card p{margin:0;font-size:14px;line-height:1.6;color:#D4DCF0}
+  .helpdesk-card .btn-primary{align-self:flex-start;background:#fff;color:var(--navy)}
+  .helpdesk-card .fine{color:#9FB0D6 !important}
+  .garages{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .garages .sec-lead{margin-bottom:0}
+  .site-foot{background:#0B1530;color:#AEB9D3;padding:48px 0 24px;font-size:14px}
+  .foot-grid{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:28px}
+  .foot-grid .brand{color:#fff;font-weight:700;font-size:18px;padding:0}
+  .foot-grid p{line-height:1.6;margin:10px 0 0;max-width:360px}
+  .foot-grid h4{margin:0 0 10px;color:#fff;font-size:14px}
+  .foot-grid a,.foot-grid .footlink{display:block;color:#AEB9D3;text-decoration:none;margin-bottom:8px;font-weight:400;font-size:14px}
+  .foot-grid a:hover,.foot-grid .footlink:hover{color:#fff}
+  .demo-note{margin-top:32px;padding-top:18px;border-top:1px solid #1F2B4D;font-size:12px;color:#7F8BA8}
+  .launcher{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 20px 0 16px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;box-shadow:0 10px 30px rgba(36,86,214,.4)}
+  .launcher[aria-expanded=true]{display:none}
+  .widget{position:fixed;right:22px;bottom:22px;z-index:41;width:390px;max-width:calc(100vw - 32px);height:620px;max-height:calc(100vh - 44px);background:#fff;border:1px solid #DDE3EF;border-radius:18px;box-shadow:0 20px 60px rgba(18,35,80,.25);display:flex;flex-direction:column;overflow:hidden}
+  .widget[hidden]{display:none}
+  .widget-head{background:var(--navy);color:#fff;border-bottom:0}
+  .widget-head span{color:#AEB9D3 !important;white-space:nowrap}
+  .wh-actions{display:flex;gap:6px;align-items:center}
+  .widget-head .new{background:transparent;color:#fff;border-color:#2C3F70}
+  .close{width:36px;height:36px;border:0;background:transparent;color:#fff;font-size:24px;line-height:1;border-radius:8px}
+  .close:hover{background:rgba(255,255,255,.1)}
+  @media (max-width:900px){.hero-grid,.claims-grid{grid-template-columns:minmax(0,1fr)}.hero-art{display:none}.cover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.addon-grid,.facts-row{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-copy h1{font-size:34px}.nav-links{display:none}}
+  @media (max-width:560px){.cover-grid,.addon-grid{grid-template-columns:minmax(0,1fr)}.widget{right:8px;bottom:8px;height:calc(100vh - 16px)}}
+  .dash-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+  .tile span{font-size:12px;color:var(--muted)}.tile b{font-size:26px;letter-spacing:-.02em}
+  .tile.hot{border-color:#F2D9A6;background:#FFF9EC}
+  .dash-table table{min-width:680px}
+  .dash-table td,.dash-table th{white-space:nowrap;padding:10px 9px}
+  .tile b{font-size:24px}
+  @media (max-width:1100px){.dash-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .flag{font-size:11px;font-weight:700;color:#9B1C1C;background:#FDE8E8;padding:2px 7px;border-radius:999px;white-space:nowrap}
+  @media (max-width:820px){.app{display:flex;flex-direction:column}.app>*{min-width:0;max-width:100%}.app>nav{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;height:auto;min-height:0;position:static}.app>nav .roles{margin:0 0 0 auto}.app>nav .me,.app>nav .roles small{display:none}}
+</style>
+</head>
+<body>
+<!-- ============ CUSTOMER WEBSITE (public) ============ -->
+<div id="custView" hidden>
+  <header class="site-nav">
+    <div class="site-inner nav-row">
+      <a class="brand dark" href="#top" aria-label="LaneSure home"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2F6BFF"/><path d="M8 21 L12.5 9 M13 21 L17.5 9 M18 21 L22.5 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>LaneSure<span class="brand-sub">General Insurance</span></a>
+      <nav class="nav-links" aria-label="Site">
+        <a href="#cover">Car insurance</a><a href="#addons">Add-ons</a><a href="#claims">Claims</a><a href="#garages">Network garages</a><a href="#help">Help</a>
+      </nav>
+      <div class="nav-cta"><button type="button" class="linkbtn" data-open-help>Claim helpdesk</button><a class="btn-primary sm" href="#top">Get a quote</a></div>
+    </div>
+  </header>
+
+  <section class="site-hero" id="top">
+    <div class="site-inner hero-grid">
+      <div class="hero-copy">
+        <h1>Car insurance that shows up when your car can't.</h1>
+        <p>Cover for accidents, fire, floods and theft, with cashless repair at LaneSure network garages and a claims team that keeps you updated.</p>
+        <form class="quote" id="quoteForm">
+          <label for="quoteReg">Your car's registration number</label>
+          <div class="quote-row"><input id="quoteReg" placeholder="e.g. MH12AB1234" autocomplete="off"><button class="btn-primary" type="submit">View prices</button></div>
+          <p class="quote-msg" id="quoteMsg" role="status"></p>
+        </form>
+        <ul class="hero-points"><li>Private car package policy</li><li>No Claim Bonus up to 50%</li><li>Cashless repair at network garages</li></ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 520 360" width="100%">
+          <rect x="0" y="0" width="520" height="360" rx="28" fill="#DCE6FF"/>
+          <circle cx="410" cy="90" r="46" fill="#FFD66B"/>
+          <path d="M0 270 Q130 230 260 262 T520 250 V360 H0Z" fill="#B9CCFA"/>
+          <rect x="0" y="292" width="520" height="68" fill="#8EA6E0"/>
+          <path d="M40 326 H480" stroke="#fff" stroke-width="5" stroke-dasharray="26 22"/>
+          <g transform="translate(92 168)">
+            <path d="M18 92 Q14 62 46 56 L96 50 Q126 16 176 14 L236 14 Q272 16 300 52 L332 58 Q356 64 356 92 Z" fill="#2456D6"/>
+            <path d="M112 50 Q134 26 172 24 L206 24 L210 50 Z M220 24 L240 24 Q264 26 284 50 L224 50 Z" fill="#CFE0FF"/>
+            <rect x="10" y="86" width="354" height="18" rx="9" fill="#173E9E"/>
+            <circle cx="88" cy="104" r="28" fill="#1B2333"/><circle cx="88" cy="104" r="12" fill="#C9D3EA"/>
+            <circle cx="282" cy="104" r="28" fill="#1B2333"/><circle cx="282" cy="104" r="12" fill="#C9D3EA"/>
+            <rect x="330" y="66" width="18" height="10" rx="4" fill="#FFE7A8"/>
+          </g>
+          <g transform="translate(372 150)">
+            <path d="M40 0 L76 14 V44 Q76 74 40 90 Q4 74 4 44 V14 Z" fill="#fff"/>
+            <path d="M24 46 L36 58 L58 32" fill="none" stroke="#2F9E5B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts-band">
+    <div class="site-inner facts-row">
+      <div><b>120</b><span>network garages in 12 cities</span></div>
+      <div><b>48 hours</b><span>longest gap between updates on an open claim</span></div>
+      <div><b>7 days</b><span>target to settle after your last document</span></div>
+      <div><b>Up to 50%</b><span>No Claim Bonus for claim-free years</span></div>
+    </div>
+  </section>
+
+  <section class="site-sec" id="cover">
+    <div class="site-inner">
+      <h2>What your car is covered for</h2>
+      <p class="sec-lead">The LaneSure Private Car Package Policy covers damage to your own car and your liability to others.</p>
+      <div class="cover-grid">
+        <article><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 14l2-5h14l2 5v4H3z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><h3>Accidents</h3><p>Repairs after a collision, at a network garage or one you choose.</p></article>
+        <article><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 3 3 3"/></svg></span><h3>Fire</h3><p>Damage to your car from fire.</p></article>
+        <article><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 16c2 0 2 2 4.5 2S10 16 12 16s2.5 2 4.5 2S19 16 21 16M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/></svg></span><h3>Floods</h3><p>Water damage in floods and storms. Engine damage from water may need Engine Protect.</p></article>
+        <article><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3>Theft</h3><p>Theft of your car, as set out in the policy wording.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="site-sec alt" id="addons">
+    <div class="site-inner">
+      <h2>Add-ons for more cover</h2>
+      <p class="sec-lead">Add these to your policy when you buy or renew.</p>
+      <div class="addon-grid">
+        <article class="addon"><h3>Zero Depreciation</h3><p>No depreciation is taken off replaced parts, so more of your repair bill is paid.</p><p class="fine">Limits apply: tyres, tubes and batteries are not included, and the cover applies to a set number of claims a year. See the add-on wording.</p></article>
+        <article class="addon"><h3>Consumables</h3><p>Pays for engine oil, coolant, nuts, bolts and other items used up in a repair.</p><p class="fine">Newer policies cap this cover. See your policy wording.</p></article>
+        <article class="addon"><h3>Engine Protect</h3><p>Covers damage to your engine from water, for example driving through a flooded road in the monsoon.</p><p class="fine">Conditions apply. See the add-on wording.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="site-sec" id="claims">
+    <div class="site-inner claims-grid">
+      <div>
+        <h2>Making a claim</h2>
+        <p class="sec-lead">Report it as soon as you can. Here's what happens next.</p>
+        <ol class="claim-steps">
+          <li><b>Report the claim</b><span>Through our claim helpdesk, the app or the helpline.</span></li>
+          <li><b>Survey or photos</b><span>If the garage estimate is over ₹50,000, a surveyor inspects the car. Otherwise we assess it from photos.</span></li>
+          <li><b>Assessment and approval</b><span>Parts and labour are agreed and the payable amount is approved.</span></li>
+          <li><b>Settlement</b><span>We aim to settle within 7 days of your last document, and update you at least every 48 hours.</span></li>
+        </ol>
+      </div>
+      <aside class="helpdesk-card" id="help">
+        <span class="hd-tag">Claim helpdesk</span>
+        <h3>Check a claim with Lane, our claims assistant</h3>
+        <p>Lane can tell you where your claim is, what's payable and why, and shows the policy clause behind each answer. It confirms who you are before it opens a claim.</p>
+        <button type="button" class="btn-primary" data-open-help>Open claim helpdesk</button>
+        <p class="fine">Lane can't approve claims or give legal advice. For a complaint, it will point you to our grievance cell.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="site-sec alt" id="garages">
+    <div class="site-inner garages">
+      <div><h2>Cashless repair at network garages</h2><p class="sec-lead">At a LaneSure network garage you can get your car repaired without paying the full bill upfront. Garages join and leave the network, so check before you go.</p></div>
+      <button type="button" class="btn-ghost" data-open-help>Ask Lane about a garage</button>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="site-inner foot-grid">
+      <div><a class="brand" href="#top">LaneSure</a><p>LaneSure General Insurance Limited. Insurance is the subject matter of solicitation. Read the policy wording before you buy.</p></div>
+      <div><h4>Insurance</h4><a href="#cover">Car insurance</a><a href="#addons">Add-ons</a></div>
+      <div><h4>Claims</h4><a href="#claims">How to claim</a><button type="button" class="footlink" data-open-help>Claim helpdesk</button><a href="#garages">Network garages</a></div>
+      <div><h4>Company</h4><button type="button" class="footlink" id="toStaff">Staff &amp; stakeholder login</button></div>
+    </div>
+    <p class="site-inner demo-note">Fictional company created for the RAGnarök hackathon demo. LaneSure General Insurance is not a real insurer and sells no policies.</p>
+  </footer>
+
+  <button type="button" class="launcher" id="launcher" aria-expanded="false" aria-controls="helpWidget">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+    <span>Claim help</span>
+  </button>
+
+  <section class="widget" id="helpWidget" aria-label="Claim helpdesk chat" hidden>
+    <div class="lane-head widget-head"><div><div class="logo" aria-hidden="true">L</div><div><b>Claim helpdesk</b><span id="custStatus">Not verified yet</span></div></div>
+      <div class="wh-actions"><button class="new" id="custReset" type="button">Start again</button><button class="close" id="widgetClose" type="button" aria-label="Close chat">×</button></div></div>
+    <div class="thread" id="custThread" aria-live="polite"></div>
+    <label class="toggle"><input type="checkbox" id="custSpeak"> Read answers aloud</label>
+    <form class="chatform" id="custForm">
+      <label for="custQ" class="sr">Message Lane</label>
+      <input id="custQ" type="text" autocomplete="off">
+      <button type="button" class="icon-btn mic" id="custMic" aria-label="Speak to Lane" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+      <button type="submit" class="icon-btn send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+    </form>
+  </section>
+</div>
+
+<!-- ============ SIGN IN (staff + stakeholders) ============ -->
+<div class="login-wrap" id="loginView" hidden>
+  <form class="login" id="loginForm">
+    <div class="brand dark"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2F6BFF"/><path d="M8 21 L12.5 9 M13 21 L17.5 9 M18 21 L22.5 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>LaneSure</div>
+    <h1>Staff and stakeholder sign in</h1>
+    <p>Claims executives and managers get the claims desk. CXO, Head of Claims and observer accounts get the sample executive view. Your access comes from the server, not this page.</p>
+    <div class="err" id="loginErr" role="alert" hidden></div>
+    <label class="field">Login name<input id="loginName" autocomplete="username" required></label>
+    <label class="field">Password<input id="loginPw" type="password" autocomplete="current-password" required></label>
+    <button class="primary" id="loginBtn" type="submit">Sign in</button>
+    <button class="linkish" type="button" id="toCustomer">Go to the customer website</button>
+  </form>
+</div>
+
+<!-- ============ SIGNED-IN SHELL (staff + stakeholders) ============ -->
+<div class="app" id="appView" hidden>
+  <nav aria-label="Main">
+    <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2F6BFF"/><path d="M8 21 L12.5 9 M13 21 L17.5 9 M18 21 L22.5 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>LaneSure</div>
+    <button class="nav-item active" type="button" id="navMain"><i></i><span id="navMainLabel">Dashboard</span></button>
+    <button class="nav-item" type="button" id="navLookup" hidden><i></i>Claim lookup</button>
+    <div class="roles">
+      <small>Signed in</small>
+      <div class="me"><div class="avatar" id="avatar">–</div><div><b id="meName">…</b><span id="meId"></span><br><span class="rolebadge" id="meRole"></span></div></div>
+      <button class="signout" id="signOut" type="button">Sign out</button>
+    </div>
+  </nav>
+  <div class="main">
+    <header><h1 id="pageTitle">Claim lookup</h1><div class="api"><span class="dot" id="apiDot"></span><span>Connected to this server</span></div></header>
+
+    <!-- staff -->
+    <div class="content" id="staffContent" hidden>
+      <div class="left">
+        <div id="dashSec">
+          <div class="dash-tiles" id="dashTiles"></div>
+          <section class="card table dash-table">
+            <div class="table-head"><h2>Open claims, newest first</h2><span id="dashMeta"></span></div>
+            <div class="scroll"><table>
+              <thead><tr id="dashHead"></tr></thead>
+              <tbody id="dashRows"><tr><td colspan="8" class="foot">Loading…</td></tr></tbody>
+            </table></div>
+            <div class="foot" id="dashFoot"></div>
+          </section>
+        </div>
+        <section class="card lookup" id="lookupSec" hidden>
+          <h2>Look up a claim</h2>
+          <p>Enter a claim number and pick what you want to know. Lane answers with your access, and shows the documents it used.</p>
+          <label class="field">Claim number<input id="claimId" placeholder="CL-26-0003895" autocomplete="off" spellcheck="false"></label>
+          <div class="asks" id="lookupAsks">
+            <button type="button" data-ask="What is the status of {id}?">Status</button>
+            <button type="button" data-ask="What is the payable amount on {id}?">Payable amount</button>
+            <button type="button" data-ask="Who may approve {id}?">Who approves</button>
+            <button type="button" data-ask="Was {id} intimated on time?">Reported on time?</button>
+          </div>
+          <div id="lookupResult"><div class="empty">The answer and its sources will show here.</div></div>
+        </section>
+      </div>
+      <aside class="card chat" aria-label="Ask Lane">
+        <div class="lane-head"><div><div class="logo" aria-hidden="true">L</div><div><b>Ask Lane</b><span id="answeringAs"></span></div></div><button class="new" id="newChat" type="button">New chat</button></div>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <label class="toggle"><input type="checkbox" id="autoSpeak"> Read answers aloud</label>
+        <form class="chatform" id="askForm">
+          <label for="q" class="sr">Ask Lane</label>
+          <input id="q" type="text" placeholder="Ask in English or Hinglish…" autocomplete="off">
+          <button type="button" class="icon-btn mic" id="mic" aria-label="Ask by voice" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+          <button type="submit" class="icon-btn send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+        </form>
+      </aside>
+    </div>
+
+    <!-- stakeholder -->
+    <div class="exec" id="execContent" hidden>
+      <div class="live-banner" role="status"><span class="livedot" aria-hidden="true"></span><b id="execMode">Live</b> <span id="execMeta"></span><button type="button" class="ghost small-btn" id="execRefresh">Refresh now</button></div>
+      <div class="legend"><span>How each figure was got:</span><span class="basis measured">Measured</span><span class="basis proxy">Measured proxy</span><span class="basis partial">Partly measured</span><span class="basis assumed">Assumed</span></div>
+      <div class="metrics" id="metrics"></div>
+      <section class="card limits"><h2>Limits of this view</h2><ul id="limits"></ul></section>
+    </div>
+  </div>
+</div>
+
+<script>
+// LaneSure demo page. Talks only to this server's /demo/* routes and never sends a user id or role to /ask.
+const ROLE_LABEL = { customer: 'Customer', claims_executive: 'Claims Executive', claims_manager: 'Claims Manager', head_of_claims: 'Head of Claims' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newConvId = () => 'demo-' + Math.random().toString(36).slice(2, 10);
+const VIEWS = ['custView', 'loginView', 'appView'];
+function show(view){ VIEWS.forEach(v => $(v).hidden = v !== view); }
+
+async function api(path, body){
+  const res = await fetch(path, { method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin',
+    headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body) });
+  let data = null; try { data = await res.json(); } catch (e) {}
+  if (!res.ok) { const err = new Error((data && data.detail) || ('HTTP ' + res.status)); err.status = res.status; throw err; }
+  return data;
+}
+
+// ---------- shared answer rendering ----------
+function statusOf(d){
+  if (d.no_sample) return ['No sample answer', '#ECEEF3', '#3F4859'];
+  if (d.refused) return ['Refused', '#FDEBD8', '#8A3A08'];
+  if (d.value === 'not_found') return ['Not found', '#ECEEF3', '#3F4859'];
+  return ['Answered', '#E6F4EC', '#1B6B3A'];
+}
+function fmtValue(v, answer){
+  if (v === null || v === undefined || v === 'not_found' || v === '') return '';
+  if (typeof v === 'number') return (/₹|rs\.?\s|rupee|inr/i.test(answer || '') ? '₹' : '') + v.toLocaleString('en-IN');
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+  return String(v);
+}
+function answerEl(d, secs, speakBox){
+  const [label, bg, fg] = statusOf(d);
+  const v = fmtValue(d.value, d.answer);
+  const srcs = (d.sources || []).map(s => `<span class="src">${esc(s)}</span>`).join('');
+  const el = document.createElement('div'); el.className = 'a';
+  el.innerHTML = `<div class="a-top"><span class="chip" style="background:${bg};color:${fg}">${label}</span>
+    <button type="button" class="speak" aria-label="Read this answer aloud"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button></div>
+    ${v ? `<span class="value">${esc(v)}</span>` : ''}<span class="text">${esc(d.answer)}</span>
+    ${srcs ? `<div class="srcs"><span class="meta">Sources</span>${srcs}</div>` : '<span class="meta">No sources returned</span>'}
+    ${secs ? `<span class="meta">${secs}s</span>` : ''}`;
+  el.querySelector('.speak').addEventListener('click', () => speak(d.answer));
+  if (speakBox && speakBox.checked) speak(d.answer);
+  return el;
+}
+function noteEl(text, tone){
+  const el = document.createElement('div'); el.className = 'a';
+  el.innerHTML = tone === 'error'
+    ? `<span class="chip" style="background:#FDE8E8;color:#9B1C1C;align-self:flex-start">Couldn't get an answer</span><span class="text">${esc(text)}</span>`
+    : `<span class="text">${esc(text)}</span>`;
+  return el;
+}
+function push(thread, el){ thread.appendChild(el); thread.scrollTop = thread.scrollHeight; }
+function userMsg(thread, text){ const el = document.createElement('div'); el.className = 'q'; el.textContent = text; push(thread, el); }
+function waitEl(thread, text){ const el = document.createElement('div'); el.className = 'thinking'; el.innerHTML = `<span class="spin"></span>${esc(text)}`; push(thread, el); return el; }
+async function askServer(question, conv){
+  const t0 = performance.now();
+  try { const data = await api('/demo/ask', { question, conversation_id: conv }); return { data, secs: ((performance.now() - t0) / 1000).toFixed(1) }; }
+  catch (err) { return { error: err.message, status: err.status }; }
+}
+
+// ---------- voice ----------
+function speak(text){
+  if (!('speechSynthesis' in window) || !text) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; speechSynthesis.speak(u);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function wireMic(btn, thread, speakBox, onText){
+  if (!SR) { btn.disabled = true; btn.title = 'Voice input needs Chrome or Edge'; return; }
+  let rec = null;
+  btn.addEventListener('click', () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true;
+    btn.setAttribute('aria-pressed', 'true'); speakBox.checked = true;
+    const live = document.createElement('div'); live.className = 'listening';
+    live.innerHTML = '<span class="pulse"></span><span>Listening…</span>'; push(thread, live);
+    let finalText = '';
+    rec.onresult = e => { let interim = ''; for (const r of e.results) { if (r.isFinal) finalText = r[0].transcript; else interim += r[0].transcript; } live.lastChild.textContent = 'Listening… ' + (finalText || interim); };
+    rec.onend = () => { btn.setAttribute('aria-pressed', 'false'); live.remove(); rec = null; if (finalText) onText(finalText); };
+    rec.onerror = () => {};
+    rec.start();
+  });
+}
+
+// ---------- CUSTOMER: Lane confirms identity (SOP section 2), then opens their claims ----------
+const cust = { step: 'cid', id: '', policy: '', conv: newConvId() };
+const CUST_PROMPT = {
+  cid: ['To open your claim, I first need to confirm who you are. What is your Customer ID? It looks like CU-10421.', 'Customer ID, e.g. CU-10421'],
+  policy: ['Thanks. What is your policy number? It is on your policy schedule.', 'Policy number'],
+  reg: ['And your vehicle registration number?', 'Vehicle registration, e.g. MH12AB1234'],
+  chat: [null, 'Ask about your claim, in English or Hinglish…']
+};
+function custPrompt(){
+  const [text, ph] = CUST_PROMPT[cust.step];
+  if (text) push($('custThread'), noteEl(text));
+  $('custQ').placeholder = ph; $('custQ').focus();
+}
+function custStart(keepThread){
+  Object.assign(cust, { step: 'cid', id: '', policy: '', conv: newConvId() });
+  $('custStatus').textContent = 'Not verified yet';
+  if (!keepThread) $('custThread').innerHTML = '';
+  push($('custThread'), noteEl("Hi, I'm Lane, LaneSure's claims assistant. I can explain how claims work, and once you're verified I can open your own claims."));
+  custPrompt();
+}
+async function custInput(text){
+  text = (text || '').trim(); if (!text) return;
+  const thread = $('custThread'); $('custQ').value = '';
+  userMsg(thread, text);
+  if (cust.step === 'cid') {
+    if (!/^CU-?\d{4,6}$/i.test(text.replace(/\s/g, ''))) { push(thread, noteEl('That does not look like a Customer ID. It starts with CU-, for example CU-10421.')); return; }
+    cust.id = text.replace(/\s/g, '').toUpperCase().replace(/^CU(\d)/, 'CU-$1'); cust.step = 'policy'; return custPrompt();
+  }
+  if (cust.step === 'policy') { cust.policy = text; cust.step = 'reg'; return custPrompt(); }
+  if (cust.step === 'reg') {
+    const w = waitEl(thread, 'Checking your details…');
+    try {
+      await api('/demo/customer/verify', { customer_id: cust.id, policy_no: cust.policy, registration_no: text });
+      w.remove(); cust.step = 'chat'; await custVerified();
+    } catch (err) {
+      w.remove(); push(thread, noteEl(err.message, 'error'));
+      if (err.status !== 429) { cust.step = 'cid'; custPrompt(); }
+    }
+    return;
+  }
+  // verified: free questions go to /ask as this customer
+  const w = waitEl(thread, 'Checking your policy and claim records…');
+  const r = await askServer(text, cust.conv); w.remove();
+  if (r.status === 401 || r.status === 403) { push(thread, noteEl('Your session ended. Please verify again.', 'error')); return custStart(true); }
+  push(thread, r.error ? noteEl(r.error, 'error') : answerEl(r.data, r.secs, $('custSpeak')));
+}
+async function custVerified(){
+  const me = await api('/demo/me');
+  $('custStatus').textContent = 'Verified · ' + me.user_id;
+  const thread = $('custThread');
+  push(thread, noteEl(`Thank you, ${me.name.split(' ')[0]}. You're verified. Here are the claims on your policies. Pick one to see its details, or ask me anything about it.`));
+  try {
+    const data = await api('/demo/customer/claims');
+    const box = document.createElement('div'); box.className = 'a';
+    if (!data.claims.length) { box.innerHTML = '<span class="text">There are no claims on your policies.</span>'; }
+    else {
+      box.innerHTML = `<div class="claims-list">${data.claims.map(c => `<button type="button" class="claim-btn" data-claim="${esc(c.claim_no)}"><b>${esc(c.claim_no)}</b><span>${esc(c.status)} · ${esc(c.cause)} · ${esc(c.loss_date)}</span></button>`).join('')}</div>
+        <div class="srcs"><span class="meta">Sources</span>${data.sources.map(s => `<span class="src">${esc(s)}</span>`).join('')}</div>`;
+      box.addEventListener('click', e => { const b = e.target.closest('[data-claim]'); if (b) custInput(`What is the status and payable amount on my claim ${b.dataset.claim}?`); });
+    }
+    push(thread, box);
+  } catch (err) { push(thread, noteEl(err.message, 'error')); }
+  custPrompt();
+}
+$('custForm').addEventListener('submit', e => { e.preventDefault(); custInput($('custQ').value); });
+$('custReset').addEventListener('click', async () => { try { await api('/demo/logout', {}); } catch (e) {} custStart(false); });
+wireMic($('custMic'), $('custThread'), $('custSpeak'), custInput);
+
+
+// ---------- website: claim helpdesk widget ----------
+function openHelp(){
+  $('helpWidget').hidden = false; $('launcher').setAttribute('aria-expanded', 'true');
+  if (!$('custThread').children.length) custStart(false);
+  setTimeout(() => $('custQ').focus(), 50);
+}
+function closeHelp(){ $('helpWidget').hidden = true; $('launcher').setAttribute('aria-expanded', 'false'); $('launcher').focus(); }
+$('launcher').addEventListener('click', openHelp);
+$('widgetClose').addEventListener('click', closeHelp);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('helpWidget').hidden) closeHelp(); });
+document.querySelectorAll('[data-open-help]').forEach(b => b.addEventListener('click', openHelp));
+$('quoteForm').addEventListener('submit', e => {
+  e.preventDefault();
+  $('quoteMsg').textContent = 'Online quotes are not part of this demo. To check an existing claim, open the claim helpdesk.';
+});
+
+// ---------- SIGN IN ----------
+$('toStaff').addEventListener('click', goStaff);
+$('toCustomer').addEventListener('click', goCustomer);
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('loginBtn').disabled = true;
+  try {
+    await api('/demo/login', { login: $('loginName').value.trim(), password: $('loginPw').value });
+    $('loginPw').value = ''; openAccount(await api('/demo/me'));
+  } catch (err) { $('loginErr').hidden = false; $('loginErr').textContent = err.message; }
+  finally { $('loginBtn').disabled = false; }
+});
+$('signOut').addEventListener('click', async () => {
+  try { await api('/demo/logout', {}); } catch (e) {}
+  $('lookupResult').innerHTML = '<div class="empty">The answer and its sources will show here.</div>'; $('claimId').value = '';
+  clearTimeout(execTimer); $('metrics').innerHTML = ''; showStaffLogin();
+});
+
+function openAccount(me){
+  show('appView');
+  const label = ROLE_LABEL[me.role] || me.name.replace(' (demo account)', '');
+  $('meName').textContent = me.name; $('meId').textContent = me.user_id || 'Demo account'; $('meRole').textContent = label;
+  $('avatar').textContent = me.name.split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  $('apiDot').className = 'dot ok';
+  const staff = me.kind === 'staff';
+  $('staffContent').hidden = !staff; $('execContent').hidden = staff;
+  $('pageTitle').textContent = staff ? 'Dashboard' : 'Executive view';
+  $('navMainLabel').textContent = staff ? 'Dashboard' : 'Executive view'; $('navLookup').hidden = !staff;
+  if (staff) { $('answeringAs').textContent = 'Answers for ' + me.user_id + ' · ' + label; staffReset(); staffTab('dashboard'); }
+  else loadExec();
+}
+
+// ---------- STAFF ----------
+let staffConv = newConvId();
+function staffReset(){ staffConv = newConvId(); $('thread').innerHTML = ''; push($('thread'), noteEl("Hi, I'm Lane. Ask about any claim, policy or garage. I cite the document behind every answer and follow your role's access.")); }
+$('newChat').addEventListener('click', staffReset);
+$('lookupAsks').addEventListener('click', async e => {
+  const b = e.target.closest('[data-ask]'); if (!b) return;
+  const id = $('claimId').value.trim().toUpperCase();
+  if (!/^CL-\d{2}-\d{7}$/.test(id)) { $('lookupResult').innerHTML = '<div class="empty">Enter a claim number like CL-26-0003895.</div>'; $('claimId').focus(); return; }
+  const question = b.dataset.ask.replace('{id}', id);
+  $('lookupResult').innerHTML = `<div class="thinking"><span class="spin"></span>${esc(question)}</div>`;
+  const r = await askServer(question, newConvId());
+  if (r.status === 401 || r.status === 403) return showStaffLogin();
+  const el = r.error ? noteEl(r.error, 'error') : answerEl(r.data, r.secs);
+  el.classList.add('result'); $('lookupResult').replaceChildren(el);
+});
+async function staffAsk(text){
+  text = (text || '').trim(); if (!text) return;
+  $('q').value = ''; userMsg($('thread'), text);
+  const w = waitEl($('thread'), 'Checking documents and the claims database…');
+  const r = await askServer(text, staffConv); w.remove();
+  if (r.status === 401 || r.status === 403) return showStaffLogin();
+  push($('thread'), r.error ? noteEl(r.error, 'error') : answerEl(r.data, r.secs, $('autoSpeak')));
+}
+$('askForm').addEventListener('submit', e => { e.preventDefault(); staffAsk($('q').value); });
+wireMic($('mic'), $('thread'), $('autoSpeak'), staffAsk);
+
+
+// ---------- STAFF: work dashboard ----------
+const OPEN_ORDER = [['referred', 'Waiting for a Claims Manager'], ['intimated', 'Intimated'], ['surveyed', 'Surveyed'], ['assessed', 'Assessed'], ['approved', 'Approved, payment pending']];
+const STATUS_CHIP = { referred: ['#FFF1DD', '#8A4B00'], intimated: ['#ECEEF3', '#3F4859'], surveyed: ['#EEF3FF', '#1D46B3'], assessed: ['#F0ECFB', '#4B2E9E'], approved: ['#E6F4EC', '#1B6B3A'] };
+const shortDate = s => { const d = new Date(s + 'T00:00:00'); return isNaN(d) ? (s || '—') : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); };
+const inr = v => v === null || v === undefined ? '—' : '₹' + Number(v).toLocaleString('en-IN');
+function staffTab(tab){
+  const dash = tab === 'dashboard';
+  $('dashSec').hidden = !dash; $('lookupSec').hidden = dash;
+  $('navMain').classList.toggle('active', dash); $('navLookup').classList.toggle('active', !dash);
+  $('pageTitle').textContent = dash ? 'Dashboard' : 'Claim lookup';
+  if (dash) loadDashboard();
+}
+async function loadDashboard(){
+  try {
+    const d = await api('/demo/staff/dashboard');
+    $('dashTiles').innerHTML = `<div class="tile"><span>Open claims</span><b>${d.total_open.toLocaleString('en-IN')}</b></div>` +
+      OPEN_ORDER.map(([k, label]) => `<div class="tile${k === 'referred' ? ' hot' : ''}"><span>${esc(label)}</span><b>${(d.counts[k] || 0).toLocaleString('en-IN')}</b></div>`).join('');
+    $('dashHead').innerHTML = ['Claim', 'Status', 'Intimated', 'Loss', 'City', 'Estimate', 'Payable'].concat(d.fraud_flag_visible ? ['Fraud'] : [])
+      .map((t, i) => `<th${i >= 5 && i <= 6 ? ' style="text-align:right"' : ''}>${t}</th>`).join('');
+    $('dashRows').innerHTML = d.claims.map(c => {
+      const [bg, fg] = STATUS_CHIP[c.status] || ['#ECEEF3', '#3F4859'];
+      return `<tr><td><button class="cid" data-claim="${esc(c.claim_no)}">${esc(c.claim_no)}</button></td>
+        <td><span class="chip" style="background:${bg};color:${fg}">${esc(c.status)}</span></td>
+        <td>${esc(shortDate(c.intimation_date))}</td><td>${esc(shortDate(c.loss_date))}</td><td>${esc(c.loss_city)}</td>
+        <td class="num">${inr(c.estimate_amount)}</td><td class="num">${inr(c.payable_amount)}</td>
+        ${d.fraud_flag_visible ? `<td>${c.fraud_flag ? '<span class="flag">Flagged</span>' : ''}</td>` : ''}</tr>`;
+    }).join('');
+    $('dashMeta').textContent = `Showing ${d.shown} of ${d.total_open.toLocaleString('en-IN')} · click a claim to ask Lane`;
+    $('dashFoot').textContent = 'Read live from the claims database (read-only). No contact details are shown here.' +
+      (d.fraud_flag_visible ? ' Fraud flags are shown because you are a Claims Manager.' : ' Fraud flags are visible to Claims Managers only.');
+    $('apiDot').className = 'dot ok';
+  } catch (err) {
+    if (err.status === 401 || err.status === 403) return showStaffLogin();
+    $('dashRows').innerHTML = `<tr><td colspan="8" class="foot">${esc(err.message)}</td></tr>`;
+    $('apiDot').className = 'dot bad';
+  }
+}
+$('dashRows').addEventListener('click', e => {
+  const b = e.target.closest('[data-claim]'); if (!b) return;
+  staffAsk(`What is the status and payable amount on ${b.dataset.claim}, and who may approve it?`);
+});
+$('navMain').addEventListener('click', () => { if (!$('staffContent').hidden) staffTab('dashboard'); });
+$('navLookup').addEventListener('click', () => staffTab('lookup'));
+
+// ---------- STAKEHOLDER: executive view, computed live on the server, refreshed every 30 s ----------
+const EXEC_REFRESH_MS = 30000;
+let execTimer = null;
+const BASIS = { measured: ['measured', 'Measured'], proxy: ['proxy', 'Measured proxy'], partial: ['partial', 'Partly measured'], assumed: ['assumed', 'Assumed'] };
+const basisOf = b => BASIS[String(b).toLowerCase()] || ['partial', String(b)];
+async function loadExec(){
+  clearTimeout(execTimer);
+  if ($('appView').hidden || $('execContent').hidden) return;
+  if (!$('metrics').children.length) $('metrics').innerHTML = '<div class="thinking"><span class="spin"></span>Loading the executive view…</div>';
+  try {
+    const s = await api('/demo/summary');
+    $('execContent').querySelector('.live-banner').classList.toggle('stale', !s.live);
+    $('execMode').textContent = s.live ? 'Live' : 'Snapshot';
+    $('execMeta').textContent = `Computed from ${s.database} at ${s.generated.replace('T', ' ')}. Aggregate figures only. Refreshes every 30 seconds.`;
+    $('metrics').innerHTML = s.metrics.map(m => `<article class="card metric">
+      <div class="metric-top"><h2>${esc(m.name)}</h2><span class="basis ${basisOf(m.basis)[0]}">${esc(basisOf(m.basis)[1])}</span></div>
+      <div class="big">${esc(m.value)}<span class="unit">${esc(m.unit)}</span></div>
+      <ul class="bd">${m.breakdown.map(([k, v]) => `<li><span>${esc(k)}</span><span>${esc(typeof v === 'number' ? v.toLocaleString('en-IN') : v)}</span></li>`).join('')}</ul>
+      <p class="def">${esc(m.definition)}</p>
+      <dl class="facts"><dt>Date range</dt><dd>${esc(m.range)}</dd><dt>Data source</dt><dd>${esc(m.source)}</dd></dl>
+    </article>`).join('');
+    $('limits').innerHTML = s.limits.map(l => `<li>${esc(l)}</li>`).join('');
+    $('apiDot').className = 'dot ok';
+  } catch (err) {
+    $('apiDot').className = 'dot bad';
+    if (err.status === 401 || err.status === 403) return showStaffLogin();
+    $('execContent').querySelector('.live-banner').classList.add('stale');
+    $('execMode').textContent = 'Not updating';
+    $('execMeta').textContent = err.message + '. Showing the last figures received.';
+  }
+  execTimer = setTimeout(loadExec, EXEC_REFRESH_MS);
+}
+$('execRefresh').addEventListener('click', loadExec);
+
+
+const isStaffRoute = () => /\/staff\/?$/.test(location.pathname);
+function goStaff(){ location.href = '/staff'; }
+function goCustomer(){ location.href = '/'; }
+function showStaffLogin(){ show('loginView'); $('loginErr').hidden = true; $('loginName').focus(); }
+async function route(){
+  let me = null;
+  try { me = await api('/demo/me'); } catch (e) {}
+  if (isStaffRoute()) {
+    document.title = 'LaneSure staff sign in';
+    if (me && me.kind !== 'customer') openAccount(me); else showStaffLogin();
+    return;
+  }
+  document.title = 'LaneSure car insurance (demo)';
+  show('custView'); window.scrollTo(0, 0);
+  if (me && me.kind === 'customer') { cust.step = 'chat'; $('helpWidget').hidden = false; $('launcher').setAttribute('aria-expanded', 'true'); $('custThread').innerHTML = ''; await custVerified(); }
+}
+
+route();
+</script>
+</body>
+</html>

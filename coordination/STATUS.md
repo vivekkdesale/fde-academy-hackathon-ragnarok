@@ -29,3 +29,5 @@ G4 pending. lanesure-demo-ui.zip staged unopened. Existing app/static/index.html
 
 ## 19 Dec 08:01: APR-008
 Claude PM resumed. Push, G7 Cloud Run and G4 DEMO-UI-001 approved. Form sent (human). Baseline re-run: 169 tests PASS, scorer 107/110.
+
+## 19 Dec 08:08: DEMO-UI-001 merged (PM), REV PASS_WITH_OBSERVATIONS; 169 tests PASS, scorer 107/110, hosted-mode smoke 17/17, desktop and mobile checked in browser. Public /ask trusts the sent role (API contract; accepted at G7).

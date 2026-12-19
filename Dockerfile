@@ -11,12 +11,12 @@ RUN python -m pip install --no-cache-dir -r app/requirements.txt && python -m pi
 # Populate the named HF cache before any kit data enters the build.
 RUN python -c "from faster_whisper.utils import download_model; print(download_model('tiny.en', use_auth_token=False))" \
     && chmod -R a+rX /opt/hf
-ENV HF_HUB_OFFLINE=1 HOME=/tmp
+ENV HF_HUB_OFFLINE=1 HOME=/tmp DESK_MODE=public
 COPY app/ app/
 COPY data/ data/
 USER 10001:10001
 RUN python -c "from rapidocr_onnxruntime import RapidOCR; RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)" \
     && python -c "from faster_whisper import WhisperModel; WhisperModel('tiny.en', device='cpu', compute_type='int8', cpu_threads=2, local_files_only=True)" \
-    && test -r app/static/index.html && test -r data/database/lanesure_claims.db \
+    && test -r app/static/index.html && test -r app/static/lanesure.html && test -r data/database/lanesure_claims.db \
     && test ! -e data/documents/24_IT_Service_Desk_Export_Dec2026.csv
 CMD ["python", "app/app.py"]
