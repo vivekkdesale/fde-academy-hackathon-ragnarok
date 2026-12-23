@@ -95,3 +95,5 @@ Both COMPLETED (owner acceptance recorded in APPROVALS.md). Committed and pushed
 Dockerfile now downloads the BGE-small model (/opt/fastembed) and bakes the clause index (/opt/search, 352 clauses with vectors; build asserts vectors exist) before USER 10001. Local `docker build` PASS; container run as uid 10001 in scorer mode: official scorer 107/110, no "dense off", no write errors; flood, approver and refusal questions answered in 3 to 262 ms. NOT_EXECUTED: public-mode login in the container, Cloud Build, Cloud Run. Dockerfile change is UNCOMMITTED; push and deploy (G7) need the owner.
 
 ## 23 Dec: Dockerfile committed and pushed, deploy requested by owner (G7). Result below once done.
+
+Deploy BLOCKED (23 Dec): no gcloud on this Mac and the Chrome extension is not connected, so Cloud Shell could not be driven. Push 52bfe24 is done. Live site still ad8991a. Owner to run the redeploy command in Cloud Shell or reconnect Chrome.
