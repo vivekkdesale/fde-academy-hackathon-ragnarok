@@ -11,9 +11,17 @@ RUN python -m pip install --no-cache-dir -r app/requirements.txt && python -m pi
 # Populate the named HF cache before any kit data enters the build.
 RUN python -c "from faster_whisper.utils import download_model; print(download_model('tiny.en', use_auth_token=False))" \
     && chmod -R a+rX /opt/hf
+# The free local meaning-match model, downloaded before the network is switched off.
+ENV FASTEMBED_CACHE_PATH=/opt/fastembed SEARCH_CACHE=/opt/search
+RUN python -c "from fastembed import TextEmbedding; list(TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/opt/fastembed').embed(['warm up']))" \
+    && chmod -R a+rX /opt/fastembed
 ENV HF_HUB_OFFLINE=1 HOME=/tmp DESK_MODE=public
 COPY app/ app/
 COPY data/ data/
+# Build the clause index (keyword and meaning vectors) now, so the first question is not slow and the
+# non-root runtime user never has to write it. The file name is a hash of the documents, so a changed document rebuilds it.
+RUN cd app && python -c "import search; ix = search.index('../data'); assert ix.vectors is not None and len(ix.chunks) > 100, 'index not built'; print('search index', len(ix.chunks), 'clauses')" \
+    && chmod -R a+rX /opt/search
 USER 10001:10001
 RUN python -c "from rapidocr_onnxruntime import RapidOCR; RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)" \
     && python -c "from faster_whisper import WhisperModel; WhisperModel('tiny.en', device='cpu', compute_type='int8', cpu_threads=2, local_files_only=True)" \

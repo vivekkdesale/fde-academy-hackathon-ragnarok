@@ -90,3 +90,8 @@ Findings 1 to 6 closed on 23 fresh near-misses (0 wrong clauses). Open for the o
 
 ## 23 Dec: owner accepted TASK-RET-V2 and FRAUD-002
 Both COMPLETED (owner acceptance recorded in APPROVALS.md). Committed and pushed to origin/main; NOT deployed. Open: N1 (F6 quoted for "driver without a licence"), N2 to N4, finding 7, Dockerfile bake of model and index (needs G7).
+
+## 23 Dec: DOCKER-RET-V2 (local, owner "yes")
+Dockerfile now downloads the BGE-small model (/opt/fastembed) and bakes the clause index (/opt/search, 352 clauses with vectors; build asserts vectors exist) before USER 10001. Local `docker build` PASS; container run as uid 10001 in scorer mode: official scorer 107/110, no "dense off", no write errors; flood, approver and refusal questions answered in 3 to 262 ms. NOT_EXECUTED: public-mode login in the container, Cloud Build, Cloud Run. Dockerfile change is UNCOMMITTED; push and deploy (G7) need the owner.
+
+## 23 Dec: Dockerfile committed and pushed, deploy requested by owner (G7). Result below once done.
