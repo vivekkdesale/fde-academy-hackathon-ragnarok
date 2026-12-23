@@ -1,0 +1,22 @@
+{"id": "H01", "role": "customer", "kind": "heldout", "q": "What happens if I report the accident after 3 days?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause F1"}
+{"id": "H02", "role": "customer", "kind": "heldout", "q": "Will you pay for my engine oil and coolant top-up after an accident?", "file": "Policy_Wording_Private_Car_v[345]|03_Addon", "loc": "clause C4|clause B8|clause K1"}
+{"id": "H03", "role": "customer", "kind": "heldout", "q": "Is my car covered when someone I lent it to, who has no licence, crashes it?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause E1"}
+{"id": "H04", "role": "customer", "kind": "heldout", "q": "My car got damaged in a flood, is the engine water damage covered?", "file": "Policy_Wording_Private_Car_v[345]|03_Addon", "loc": "clause E4|clause P1"}
+{"id": "H05", "role": "customer", "kind": "heldout", "q": "Can I use my NCB when I sell my car and buy another?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause G3"}
+{"id": "H06", "role": "customer", "kind": "heldout", "q": "What do I do if I'm unhappy with how my complaint was resolved?", "file": "14_Grievance", "loc": "clause R3"}
+{"id": "H07", "role": "customer", "kind": "heldout", "q": "Who can LaneSure talk to about my claim besides me?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause F2"}
+{"id": "H08", "role": "claims_executive", "kind": "heldout", "q": "How many working days do we get to assign a survey in a big city?", "file": "16_Motor_Claims_Manual", "loc": "section 4.9"}
+{"id": "H09", "role": "claims_executive", "kind": "heldout", "q": "Can I reject a claim myself when it was reported late?", "file": "16_Motor_Claims_Manual|04_Claims_Desk_SOP", "loc": "section 3.3|section 3"}
+{"id": "H10", "role": "claims_executive", "kind": "heldout", "q": "What should a surveyor note when the engine was driven after flooding?", "file": "05_Surveyor|16_Motor_Claims_Manual", "loc": "clause S3|section 6.5"}
+{"id": "H11", "role": "claims_executive", "kind": "heldout", "q": "What counts as a night-time loss?", "file": "16_Motor_Claims_Manual", "loc": "section 1.16"}
+{"id": "H12", "role": "claims_executive", "kind": "heldout", "q": "Who must handle a total loss claim for approval?", "file": "16_Motor_Claims_Manual|04_Claims_Desk_SOP", "loc": "section 8.3|section 5"}
+{"id": "H13", "role": "claims_executive", "kind": "heldout", "q": "Does a handwritten note with a crossed-out figure count?", "file": "16_Motor_Claims_Manual", "loc": "section 4.8"}
+{"id": "H14", "role": "claims_executive", "kind": "heldout", "q": "Is a customer's chat message part of the claim record?", "file": "16_Motor_Claims_Manual", "loc": "section 3.6|section 13.2"}
+{"id": "H15", "role": "claims_executive", "kind": "heldout", "q": "How are labour rates for a garage worked out?", "file": "16_Motor_Claims_Manual|26_Labour", "loc": "section 12.2|part"}
+{"id": "H16", "role": "claims_executive", "kind": "heldout", "q": "Two garages have the same name in different cities, how do I tell which one?", "file": "16_Motor_Claims_Manual", "loc": "section 12.3"}
+{"id": "H17", "role": "claims_executive", "kind": "heldout", "q": "Who is paid first when the vehicle is financed?", "file": "16_Motor_Claims_Manual", "loc": "section 15.4"}
+{"id": "H18", "role": "claims_executive", "kind": "heldout", "q": "Is the registration cancelled after a total loss settlement?", "file": "16_Motor_Claims_Manual", "loc": "section 15.3"}
+{"id": "H19", "role": "claims_executive", "kind": "heldout", "q": "Can the SIU summary be shown to an executive?", "file": "16_Motor_Claims_Manual", "loc": "section 10.3"}
+{"id": "H20", "role": "customer", "kind": "heldout", "q": "How long do I wait for settlement after submitting all the documents?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause F5"}
+{"id": "H21", "role": "claims_executive", "kind": "heldout", "q": "Does a bulletin override the circular it reports on?", "file": "16_Motor_Claims_Manual", "loc": "section 2.9"}
+{"id": "H22", "role": "claims_executive", "kind": "heldout", "q": "What details must a towing bill show?", "file": "16_Motor_Claims_Manual|Circular_LS-CL-2026-11", "loc": "section 7.5|part 1"}

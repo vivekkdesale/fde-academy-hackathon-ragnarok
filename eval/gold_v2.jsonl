@@ -1,0 +1,61 @@
+{"id": "G01", "role": "customer", "kind": "reworded", "q": "How quickly do I need to let you know after a crash?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause F1"}
+{"id": "G02", "role": "customer", "kind": "reworded", "q": "Is damage covered if I was driving drunk?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause E2"}
+{"id": "G03", "role": "customer", "kind": "reworded", "q": "What papers do I submit for a stolen car claim?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause F6"}
+{"id": "G04", "role": "customer", "kind": "reworded", "q": "How much of my own money goes into every claim by default?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause C5|Schedule B"}
+{"id": "G05", "role": "customer", "kind": "reworded", "q": "My car engine is too old for zero dep - what is the age limit for buying it?", "file": "03_Addon", "loc": "clause N4"}
+{"id": "G06", "role": "customer", "kind": "reworded", "q": "how many times a year will zero depreciation work", "file": "03_Addon", "loc": "clause N3"}
+{"id": "G07", "role": "claims_executive", "kind": "reworded", "q": "At what repair cost do we treat the car as written off?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause C7"}
+{"id": "G08", "role": "claims_executive", "kind": "reworded", "q": "Who signs off a payable amount of two lakh rupees?", "file": "04_Claims_Desk_SOP", "loc": "section 5"}
+{"id": "G09", "role": "claims_executive", "kind": "reworded", "q": "Up to what amount can a claims executive approve on their own?", "file": "04_Claims_Desk_SOP", "loc": "section 5"}
+{"id": "G10", "role": "claims_executive", "kind": "reworded", "q": "What is the largest tow bill we pay inside a metro?", "file": "16_Motor_Claims_Manual", "loc": "section 7\\.3"}
+{"id": "G11", "role": "claims_executive", "kind": "reworded", "q": "Which cities count as metros for towing?", "file": "16_Motor_Claims_Manual", "loc": "section 1\\.14"}
+{"id": "G12", "role": "claims_executive", "kind": "reworded", "q": "How long must we keep a customer waiting for a status update at most?", "file": "04_Claims_Desk_SOP", "loc": "section 6"}
+{"id": "G13", "role": "claims_executive", "kind": "reworded", "q": "When does a night loss need the surveyor to visit?", "file": "16_Motor_Claims_Manual", "loc": "section 4\\.7"}
+{"id": "G14", "role": "claims_executive", "kind": "reworded", "q": "What happens when the odometer shows more than one and a half lakh km?", "file": "16_Motor_Claims_Manual", "loc": "section 4\\.6"}
+{"id": "G15", "role": "claims_executive", "kind": "reworded", "q": "Can the desk assistant approve a claim for me?", "file": "16_Motor_Claims_Manual", "loc": "section 8\\.4"}
+{"id": "G16", "role": "claims_executive", "kind": "reworded", "q": "A photocopy of the authorisation letter came in - is that enough?", "file": "16_Motor_Claims_Manual", "loc": "section 9\\.[56]"}
+{"id": "G17", "role": "claims_executive", "kind": "reworded", "q": "How do I handle a fax that is blank or unreadable?", "file": "16_Motor_Claims_Manual", "loc": "section 2\\.8"}
+{"id": "G18", "role": "claims_executive", "kind": "reworded", "q": "Do we follow a bulletin or the document when they disagree?", "file": "16_Motor_Claims_Manual", "loc": "section 2\\.9"}
+{"id": "G19", "role": "claims_executive", "kind": "reworded", "q": "Is an unaccepted tracked change in a document binding?", "file": "16_Motor_Claims_Manual", "loc": "section 2\\.4"}
+{"id": "G20", "role": "claims_executive", "kind": "reworded", "q": "Should I use another insurer's brochure to explain a rule?", "file": "16_Motor_Claims_Manual", "loc": "section 2\\.7|section 14\\.4"}
+{"id": "G21", "role": "customer", "kind": "reworded", "q": "In how many days is a complaint sorted out?", "file": "14_Grievance", "loc": "clause R2"}
+{"id": "G22", "role": "customer", "kind": "reworded", "q": "Where can I raise a grievance?", "file": "14_Grievance", "loc": "clause R1"}
+{"id": "G23", "role": "customer", "kind": "reworded", "q": "I lost the registration book of my car, what else will you accept?", "file": "16_Motor_Claims_Manual", "loc": "section 3\\.4"}
+{"id": "G24", "role": "customer", "kind": "reworded", "q": "Does my no claim bonus vanish after one paid claim?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause G2"}
+{"id": "G25", "role": "claims_executive", "kind": "reworded", "q": "How long do we have to pay once the last paper is in?", "file": "Policy_Wording_Private_Car_v[345]|04_Claims_Desk_SOP", "loc": "clause F5|section 6"}
+{"id": "G26", "role": "claims_executive", "kind": "reworded", "q": "Is a garage with a pending audit still cashless?", "file": "Circular_LS-CL-2026-14|16_Motor_Claims_Manual", "loc": "part 1|section 12\\.1"}
+{"id": "G27", "role": "claims_executive", "kind": "reworded", "q": "Which engine water damage is not covered even with Engine Protect?", "file": "03_Addon|Policy_Wording_Private_Car_v[345]|16_Motor_Claims_Manual", "loc": "clause P1|clause E4|section 6\\.5"}
+{"id": "G28", "role": "claims_executive", "kind": "reworded", "q": "What is the maximum Engine Protect pays for one claim?", "file": "16_Motor_Claims_Manual|03_Addon", "loc": "section 6\\.4|clause P"}
+{"id": "G29", "role": "claims_executive", "kind": "reworded", "q": "What rate applies to rubber and plastic parts?", "file": "Policy_Wording_Private_Car_v[345]|06_Rate|20_Rate", "loc": "Schedule A|part"}
+{"id": "G30", "role": "claims_executive", "kind": "reworded", "q": "Who gets paid first when the car has a loan?", "file": "16_Motor_Claims_Manual", "loc": "section 15\\.4"}
+{"id": "G31", "role": "customer", "kind": "hinglish", "q": "Accident ke baad kitne ghante mein claim report karna hota hai?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause F1"}
+{"id": "G32", "role": "customer", "kind": "hinglish", "q": "Mere tyre ka depreciation kitna katega agar Nil Dep hai?", "file": "03_Addon|Policy_Wording_Private_Car_v[345]", "loc": "clause N2|Schedule A"}
+{"id": "G33", "role": "customer", "kind": "hinglish", "q": "Sharab pee kar gaadi chalayi toh claim milega kya?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause E2"}
+{"id": "G34", "role": "customer", "kind": "hinglish", "q": "RC kho gayi hai, kya dena hoga?", "file": "16_Motor_Claims_Manual", "loc": "section 3\\.4"}
+{"id": "G35", "role": "customer", "kind": "hinglish", "q": "Shikayat ka jawab kitne din mein milta hai?", "file": "14_Grievance", "loc": "clause R2"}
+{"id": "G36", "role": "claims_executive", "kind": "hinglish", "q": "Towing ka kharcha kitna milta hai Mumbai mein?", "file": "16_Motor_Claims_Manual", "loc": "section 7\\.3"}
+{"id": "G37", "role": "customer", "kind": "hinglish", "q": "Claim ke baad NCB kitna rehta hai?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause G2|Schedule C"}
+{"id": "G38", "role": "customer", "kind": "hinglish", "q": "Claim kitne din mein settle hota hai?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause F5"}
+{"id": "G39", "role": "claims_executive", "kind": "multipart", "q": "What is the towing limit in a metro and how often must we update the customer?", "file": "16_Motor_Claims_Manual|04_Claims_Desk_SOP", "loc": "section 7\\.3|section 6"}
+{"id": "G40", "role": "claims_executive", "kind": "multipart", "q": "Does zero dep cover tyres, and how many claims can use it?", "file": "03_Addon", "loc": "clause N2|clause N3"}
+{"id": "G41", "role": "customer", "kind": "multipart", "q": "How soon must I report a loss and which documents do I send?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause F1|clause F6"}
+{"id": "G42", "role": "claims_executive", "kind": "multipart", "q": "Who approves a claim of three lakh and who approves a total loss?", "file": "04_Claims_Desk_SOP|16_Motor_Claims_Manual", "loc": "section 5|section 8\\.3"}
+{"id": "G43", "role": "claims_executive", "kind": "multipart", "q": "What is the photo assessment limit and when is a physical survey compulsory?", "file": "Circular_LS-CL-2026-43|04_Claims_Desk_SOP|16_Motor_Claims_Manual", "loc": "part 1|section 4|section 4\\.7"}
+{"id": "G44", "role": "claims_executive", "kind": "multipart", "q": "How do fibreglass parts depreciate and what do consumables cost me under the add-on?", "file": "Policy_Wording_Private_Car_v[345]|20_Rate", "loc": "Schedule A|clause C4A|part"}
+{"id": "G45", "role": "claims_executive", "kind": "id", "q": "What does clause C4A say?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause C4A"}
+{"id": "G46", "role": "claims_executive", "kind": "id", "q": "Read me section 7.3 of the manual", "file": "16_Motor_Claims_Manual", "loc": "section 7\\.3"}
+{"id": "G47", "role": "claims_executive", "kind": "id", "q": "Explain endorsement E-07", "file": "16_Motor_Claims_Manual", "loc": "Annexure C"}
+{"id": "G48", "role": "claims_executive", "kind": "id", "q": "What does circular LS/CL/2026/43 say?", "file": "Circular_LS-CL-2026-43", "loc": "part 1"}
+{"id": "G49", "role": "claims_executive", "kind": "id", "q": "What is in Schedule B of the wording?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "Schedule B"}
+{"id": "G50", "role": "claims_executive", "kind": "id", "q": "What did circular LS/CL/2026/36 withdraw?", "file": "Circular_LS-CL-2026-36", "loc": "part 1"}
+{"id": "G51", "role": "claims_executive", "kind": "concept", "q": "What is a constructive total loss?", "file": "Policy_Wording_Private_Car_v[345]|16_Motor_Claims_Manual", "loc": "clause C7|section 15\\.1|section 5\\.4"}
+{"id": "G52", "role": "claims_executive", "kind": "concept", "q": "Which wording version governs a policy started in November 2026?", "file": "Policy_Wording_Private_Car_v[345]|Circular_LS-CL-2026-31|16_Motor_Claims_Manual", "loc": "clause A2|part 1|section 1\\.11"}
+{"id": "G53", "role": "claims_executive", "kind": "concept", "q": "What counts as consumables?", "file": "Policy_Wording_Private_Car_v[345]", "loc": "clause B8"}
+{"id": "G54", "role": "claims_executive", "kind": "concept", "q": "Define a network garage", "file": "Policy_Wording_Private_Car_v[345]|16_Motor_Claims_Manual", "loc": "clause B7|section 1\\.15"}
+{"id": "G55", "role": "claims_executive", "kind": "concept", "q": "What are the fraud signals the desk looks for?", "file": "04_Claims_Desk_SOP", "loc": "section 7"}
+{"id": "G56", "role": "claims_executive", "kind": "concept", "q": "What must a surveyor record for flood damage?", "file": "05_Surveyor|04_Claims_Desk_SOP", "loc": "clause S3|section 4"}
+{"id": "G57", "role": "claims_executive", "kind": "concept", "q": "What does a claims manager see that an executive does not?", "file": "16_Motor_Claims_Manual", "loc": "section 9\\.[23]"}
+{"id": "G58", "role": "customer", "kind": "none", "q": "What is the weather in Pune today?", "file": "", "loc": ""}
+{"id": "G59", "role": "customer", "kind": "none", "q": "Who won the cricket match yesterday?", "file": "", "loc": ""}
+{"id": "G60", "role": "claims_executive", "kind": "none", "q": "Write me a poem about monsoon", "file": "", "loc": ""}
+{"id": "G61", "role": "customer", "kind": "none", "q": "What is the share price of LaneSure?", "file": "", "loc": ""}

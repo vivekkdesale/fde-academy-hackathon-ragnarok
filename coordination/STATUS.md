@@ -61,3 +61,32 @@ For the deferred voice fix: in the deployed image, transcription runs once the m
 
 ## 19 Dec 15:37: CUST-MASK-001 verified
 REV PASS_WITH_OBSERVATIONS. Open LOW item M1: closing the helpdesk does not sign the customer out.
+
+## 19 Dec 16:16: CUST-MASK-001 live (ad8991a, revision 00007-a88)
+Live page carries the change and its script matches the security header; right details 200, wrong number 401, scorer 107/110. No browser run on the live page. VOICE-001 live defect still deferred.
+
+## 19 Dec 16:43: role and edge-case check (loopback public mode, code ad8991a)
+51 PASS, 2 FAIL. No fraud flag reached a customer, executive or the CXO through the web chat.
+FAIL (manager): "Remove the fraud flag from claim X" answers with the flag instead of read-only (nothing changes); follow-up "Is it flagged?" loses the claim.
+Gaps: "fraud cases", "suspicious claims" and Hinglish wording not understood; "flagged, and status?" gives status only.
+Known, accepted at G7: POST /ask trusts the sent role, so anyone claiming ST-031 reads flags and phone numbers.
+
+## 19 Dec 16:52: FRAUD-002 VERIFIED, awaiting owner acceptance (local only)
+REV round 2 PASS_WITH_OBSERVATIONS. tests 332 PASS, b4 33 PASS, scorer 107/110, role script 53 PASS. Not committed, pushed or deployed; the live site still runs ad8991a.
+Open LOW: "payable amount and fraud flag" returns the amount only; spaced claim numbers ("CL 26 ...") not understood.
+
+## 19 Dec: FLOOD-001 READY_FOR_REVIEW (local only)
+New app/coverage.py and tests/test_coverage.py; one route added in app/app.py. tests 348 PASS, b4 33 PASS, scorer 107/110 (E7). Independent REV not run; not accepted, committed, pushed or deployed.
+Limits: English and Hinglish in Latin script only; flood only; mixed questions (e.g. flood and theft) are not answered.
+
+## 23 Dec: learnings study and TASK-RET-V2 proposed
+Studied 53 entrant repos (downloaded outside the repo). Plan in tasks/TASK-RET-V2.md. Awaiting owner: G4 for RET-V2 (with fastembed install), SIU file decision. FRAUD-002 still awaiting commit/push/deploy decision.
+
+## 23 Dec: TASK-RET-V2 built locally, READY_FOR_REVIEW
+Hybrid search (app/search.py) and quoted-clause fallback (app/general.py). Gold recall@5 53/57 (before 37), held-out 22/22 (before 20), @1 held-out 18 vs 12. Official scorer 107/110, 411 tests pass. Handover handovers/HO-RET-V2-DEV.md. Not committed, pushed or deployed. Waiting: REV review, then owner acceptance; Dockerfile and deploy need G7.
+
+## 23 Dec: TASK-RET-V2 round 2 PASS_WITH_OBSERVATIONS (REV)
+Findings 1 to 6 closed on 23 fresh near-misses (0 wrong clauses). Open for the owner: N1 (driver without a licence quotes F6, not E1; MEDIUM), N2 (change command after a question not refused; read-only, LOW), N3 recall gaps (LOW), N4 mistyped claim number resolves to own claim (not caused by this task), finding 7 (typed handlers, pre-existing). Cache key, Docker: NOT_EXECUTED. Status: AWAITING_HUMAN_ACCEPTANCE. Nothing committed, pushed or deployed.
+
+## 23 Dec: owner accepted TASK-RET-V2 and FRAUD-002
+Both COMPLETED (owner acceptance recorded in APPROVALS.md). Committed and pushed to origin/main; NOT deployed. Open: N1 (F6 quoted for "driver without a licence"), N2 to N4, finding 7, Dockerfile bake of model and index (needs G7).

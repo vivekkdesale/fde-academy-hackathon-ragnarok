@@ -72,6 +72,46 @@ claims claim fraud flag flags flagged open closed settled rejected approved asse
 status their them those these this that it my whether if kya hai""".split())
 
 
+# The same requests in other words, including Hinglish.
+ALT_WORDS = FLAG_WORDS | set("""fraudulent suspicious suspect case cases wale waale dikhao dikhaiye batao bataiye
+kaunse kaun konse sa se kitne hain saare sabhi mujhe koi its also then payable amount""".split())
+STATES = {"open", "closed", "settled", "rejected", "approved", "assessed", "surveyed", "intimated", "referred"}
+SUSPECT = re.compile(r"\b(?:fraud|fraudulent|suspicious|suspect|flagged)\b", re.I)
+REFERS_BACK = re.compile(r"\b(?:it|that claim|this claim|the claim)\b", re.I)
+
+
+def refers_back_to_flag(question):
+    """"Is it flagged?" after a claim was discussed. Only a short, plain question of that kind."""
+    q = question.lower()
+    return bool(SUSPECT.search(q) and REFERS_BACK.search(q) and not NOT_A_FLAG_LOOKUP.search(q)
+                and not set(re.findall(r"[a-z]+", q)) - ALT_WORDS and not re.search(r"\d", q))
+
+
+def _reword(question, data_dir):
+    """"show me fraud cases", "suspicious claims" or "fraud wale claims dikhao", said the usual way. A question
+    with any other word in it is returned unchanged, so policy questions about fraud are not turned into lists."""
+    q = question.lower()
+    if not re.search(r"\b(?:fraud|fraudulent|suspicious|suspect)\b", q) or NOT_A_FLAG_LOOKUP.search(q):
+        return question
+    numbers = access.CLAIMS.findall(question.upper())
+    cities = [c for c in db.loss_cities(data_dir) if c and re.search(rf"\b{re.escape(c.lower())}\b", q)]
+    rest = access.CLAIMS.sub(" ", question.upper()).lower()
+    words = re.findall(r"[a-z]+", rest)
+    other = set(words) - ALT_WORDS - {w for c in cities for w in c.lower().split()}
+    if (other or re.search(r"\d", rest) or len(numbers) > 1 or len(cities) > 1
+            or re.search(r"\b(?:status|payable|amount)\b", q)
+            or any(c.isalpha() and not c.isascii() for c in question)):
+        return question
+    if numbers:
+        return f"Is claim {numbers[0]} flagged for fraud?"
+    if re.search(r"\bmy claim\b", q):
+        return "Is my claim flagged for fraud?"
+    if not re.search(r"\b(?:claims|cases|kitne)\b|\b(?:which|any) (?:claim|case)\b|\bhow many\b", q):
+        return question
+    states = [w for w in words if w in STATES]
+    return " ".join(["which", *states, "claims flagged for fraud"]) + (f" in {cities[0]}" if cities else "") + "?"
+
+
 def _flags(question, caller, data_dir):
     """Answers only a plain fraud-flag lookup: every word must belong to one. Anything more (a condition, a
     negation, another subject) is left to the other handlers, which never count flags."""
@@ -126,7 +166,7 @@ def _flags(question, caller, data_dir):
 
 
 def route(question, caller, data_dir):
-    flags = _flags(question, caller, data_dir)
+    flags = _flags(_reword(question, data_dir), caller, data_dir)
     if flags is not None:
         return flags
     count = _count(question, caller, data_dir)
@@ -140,8 +180,10 @@ def route(question, caller, data_dir):
     contact = re.search(r"\bcontact\b", q)
     fields = [f for f, pattern in (("phone", r"\b(?:phone|mobile|telephone)\b"), ("email", r"\be-?mail\b"))
               if contact or re.search(pattern, q)]
-    fraud = re.search(r"\bfraud(?:[ _-]?flag)?\b", q)
     numbers = set(access.CLAIMS.findall(question.upper()))
+    plain_words = not set(re.findall(r"[a-z]+", access.CLAIMS.sub(" ", question.upper()).lower())) - ALT_WORDS
+    fraud = re.search(r"\bfraud(?:[ _-]?flag)?\b", q) or (
+        numbers and plain_words and FLAG.search(q) and not NOT_A_FLAG_LOOKUP.search(q))
     if not (status or remarks or fields or fraud) or not (numbers or re.search(r"\bclaims?\b", q)):
         return None
     if re.search(r"authori[sz](?:ation|ed)|in writing", q):
@@ -178,7 +220,7 @@ def route(question, caller, data_dir):
                     values[field.title()] = visible[field]
     if fraud:
         if "fraud_flag" in claim:
-            values["Fraud flag"] = claim["fraud_flag"]
+            values["Fraud flag"] = "yes" if claim["fraud_flag"] else "no"
         elif not values:
             return refuse("Only a claims manager can access that field.")
     if not values:

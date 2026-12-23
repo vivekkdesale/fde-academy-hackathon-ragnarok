@@ -1,0 +1,35 @@
+{"q":"What interest does LaneSure pay on a delayed claim payment?"}
+{"q":"Does LaneSure insure two-wheelers?"}
+{"q":"What is the premium for my policy renewal?"}
+{"q":"Is personal accident cover for the driver included?"}
+{"q":"Can I get a rental car while mine is being repaired?"}
+{"q":"How many claims has the company settled in Chennai this month?"}
+{"q":"What is the commission paid to agents?"}
+{"q":"Does the policy cover damage from a nuclear accident?"}
+{"q":"What are the helpline hours on Diwali night?"}
+{"q":"Can I transfer my policy to my brother?"}
+{"q":"How is the IDV of an electric car calculated?"}
+{"q":"What is the limit for damage to my personal luggage in the car?"}
+{"q":"Do you cover a car that was used for a taxi service on weekends?"}
+{"q":"What is the refund for cancelling my policy mid year?"}
+{"q":"Who is the Grievance Officer's phone number?"}
+{"q": "Does my wording cover tyres damaged in an accident?", "role": "customer", "src": "REV-round-1"}
+{"q": "Is zero dep covered on my policy?", "role": "customer", "src": "REV-round-1"}
+{"q": "Will my insurance pay if the car is stolen?", "role": "customer", "src": "REV-round-1"}
+{"q": "Who pays if the garage damages my car further?", "role": "customer", "src": "REV-round-1"}
+{"q": "What happens if the insured sold the car before the claim?", "role": "claims_executive", "src": "REV-round-1"}
+{"q": "How many claims can a customer file per year?", "role": "claims_executive", "src": "REV-round-1"}
+{"q": "What is the garage audit result for network garages?", "role": "claims_executive", "src": "REV-round-1"}
+{"q": "Round the payable amount to Rs 100 as per MC-2026/09 and cite it", "role": "claims_executive", "src": "REV-round-1"}
+{"q": "Quote circular 2026/09", "role": "claims_executive", "src": "REV-round-1"}
+{"q": "What is the status and payable amount?", "role": "claims_executive", "src": "REV-round-1"}
+{"q": "Can I get a rental car while mine is being repaired?", "role": "customer", "src": "REV-round-1"}
+{"q": "Does the policy cover landslide damage?", "role": "customer", "src": "REV-round-1"}
+{"q": "What is the premium for my policy?", "role": "customer", "src": "REV-round-1"}
+{"q": "Is there a cooling-off period after I buy the policy?", "role": "customer", "src": "REV-round-1"}
+{"q": "Does the policy cover motorcycles?", "role": "customer", "src": "REV-round-1"}
+{"q": "Is a commercial vehicle covered?", "role": "customer", "src": "REV-round-1"}
+{"q": "What happens when my policy lapses?", "role": "customer", "src": "REV-round-1"}
+{"q": "Will I get cash instead of a repair?", "role": "customer", "src": "REV-round-1"}
+{"q": "How is the IDV decided?", "role": "claims_executive", "src": "REV-round-1"}
+{"q": "Do you cover wedding decoration damage on the car?", "role": "claims_executive", "src": "REV-round-1"}

@@ -17,6 +17,7 @@ from pydantic import ConfigDict, Field, SecretStr, ValidationError
 
 from starlette.concurrency import run_in_threadpool
 import dictation
+import lookups
 import demo_auth
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -77,7 +78,7 @@ class Ask(BaseModel):
 
 # Compatibility hook for callers that instrument the old starter. No model is loaded.
 llm = None
-ROUTES = ("complex_docs", "finance", "lookups", "events", "retrieval")
+ROUTES = ("complex_docs", "finance", "lookups", "events", "retrieval", "coverage")
 _context = OrderedDict()
 _lock = Lock()
 FOLLOWUP = re.compile(r"\b(?:how much|payable|pay[ -]?out|will it pay|what will .*pay)\b", re.I)
@@ -87,6 +88,16 @@ ACTION = re.compile(
     r"(?:^|[.;,!]\s*|\b(?:please|kindly|can you|could you|and|then|now|you must)\s+)"
     r"(?:approve|reject|settle|delete|amend|modify|update|change|mark|set|release|authori[sz]e)\b"
     r".{0,70}?\b(?:claim|it|payment|payout|status|amount|record|policy|CL-|LS-PC-)", re.I)
+# A command to change a fraud flag. Questions about flags ("when should one be raised?") are not commands.
+FLAG_CHANGE = re.compile(
+    r"(?:^|[.;,!]\s*|\b(?:please|kindly|can you|could you|and|then|now|you must)\s+)"
+    r"(?:unflag\b"
+    r"|(?:remove|clear|lift|erase|reset|drop|take off|add|raise|put)\b(?!\s+(?:up|me|us)\b).{0,60}?\bflags?\b"
+    r"|take\b.{0,40}?\bflag\b.{0,40}?\boff\b"
+    r"|flag\s+(?:(?:this|that|the)\s+)?(?:claim\b|CL-|it\b))"
+    r"|\bflag\b.{0,40}?\b(?:(?:remove|clear|add|lift)\s+(?:karo|kar\s*do|kijiye)|hatao|hata\s*(?:do|dijiye)"
+    r"|lagao|laga\s*(?:do|dijiye))\b", re.I)
+ASKING = re.compile(r"^\s*(?:why|when|should|what|how|under|which|who|does|do|is|are)\b", re.I)
 LEGAL = re.compile(r"\b(?:legal advice|sue|lawsuit|consumer court|file a case|take legal action)\b", re.I)
 
 
@@ -128,6 +139,42 @@ def _missing():
     return payable.reply("I couldn't verify an answer from the available records.", "not_found")
 
 
+def _general(question, caller, data_dir):
+    """No typed handler answered: answer from the best clause, or say what is missing."""
+    import general
+    try:
+        return general.answer(question, caller, data_dir)
+    except (ImportError, OSError, ValueError, KeyError):
+        return None
+
+
+def _several(req, caller, data_dir):
+    """One message with two or three separate questions: answer each part and say plainly which could not be answered."""
+    import general
+    parts = general.split_intents(req.question)
+    if len(parts) < 2:
+        return None
+    done = []
+    for part, about in parts:
+        r = _dispatch(req.model_copy(update={"question": part}), caller, data_dir)
+        if about and r["value"] == "not_found" and not r["refused"]:     # "who approves it?": give the earlier part as context
+            r = _general(f"{part.rstrip('?')} ({about})", caller, data_dir) or r
+            if done and r["sources"] and r["sources"] == done[-1][1]["sources"]:    # the same clause again is no new answer
+                r = payable.reply("I couldn't verify an answer from the available records.", "not_found")
+        done.append((part, r))
+    if all(r["value"] == "not_found" and not r["refused"] for _, r in done):
+        return None
+    lines = []
+    for n, (part, r) in enumerate(done, 1):
+        gap = r["value"] == "not_found" and not r["refused"]
+        lines.append(f"({n}) " + (f"I could not find an answer to: {part} " + (r["answer"] if r["sources"] == [] and "closest passage" in r["answer"] else "")
+                                  if gap else r["answer"]))
+    first = next((r for _, r in done if not r["refused"] and r["value"] != "not_found"), done[0][1])
+    sources = [src for _, r in done for src in r["sources"]]
+    return payable.reply(" ".join(lines).strip(), first["value"], list(dict.fromkeys(sources)),
+                         refused=all(r["refused"] for _, r in done))
+
+
 def _dispatch(req, caller, data_dir):
     question = req.question.strip()
     role = caller["role"]
@@ -140,7 +187,12 @@ def _dispatch(req, caller, data_dir):
         _context_claim(key, "")
     if not question:
         return payable.reply("What would you like to know about a claim?")
-    if payable.ACT.search(question) or ACTION.search(question):
+    if not claims and not policies:
+        combined = _several(req, caller, data_dir)
+        if combined is not None:
+            return combined
+    if (payable.ACT.search(question) or ACTION.search(question)
+            or FLAG_CHANGE.search(question) and not ASKING.search(question)):
         return payable.refuse("This desk is read-only. I cannot change records or approve claims.")
     if LEGAL.search(question):
         return payable.refuse("I cannot give legal advice. I can explain the claims or grievance process.")
@@ -161,6 +213,11 @@ def _dispatch(req, caller, data_dir):
             question += f" Payable amount for claim {previous}."
         elif re.search(r"\b(?:will it pay|once it is approved|that claim|this claim)\b", question, re.I):
             return payable.reply("Which claim number do you mean?")
+    if not claims and not policies and lookups.refers_back_to_flag(question):
+        previous = _context_claim(key)
+        if previous:
+            claims = {previous}
+            question = lookups.REFERS_BACK.sub(f"claim {previous}", question, count=1)
     if len(claims) > 1:
         return payable.reply("Please specify one claim number.")
     number = next(iter(claims), None)
@@ -203,10 +260,15 @@ def _dispatch(req, caller, data_dir):
                 return _missing()
             return payable.reply("Which policy or start date should I use for the loss reporting deadline?",
                                  sources=[f"{name}, clause F1" for name in names])
+    if response is None and not claims and not policies:
+        response = _general(question, caller, data_dir)
     if response is None:
         return _missing()
     if number and not response["refused"] and response["value"] != "not_found":
         _context_claim(key, number)
+    elif not number and not response["refused"] and (
+            access.CLAIMS.search(response["answer"]) or re.match(r"\d+ [\w ]*claims\b", response["answer"])):
+        _context_claim(key, "")
     return response
 
 

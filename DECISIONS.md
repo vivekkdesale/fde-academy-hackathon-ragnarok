@@ -26,7 +26,7 @@ This makes a changed part price or rate testable independently of question phras
 
 `app/retrieval.py` selects named sources, parses clauses and uses BM25 with topic aliases for selected questions. Several routes require an expected clause in the top five before extracting a fact. This narrows the risk of quoting a similar draft or another insurer's rule. It also means a new clause number, unfamiliar synonym or changed layout can defeat the handler.
 
-The approved design discussed embedding search and rank fusion. The current implementation uses lexical retrieval and targeted parsing. It has no general semantic fallback. Measure recall at 1 and 5 separately from answer correctness on paraphrases and changed documents before deciding whether an embedding model justifies its memory and startup cost.
+The approved design discussed embedding search and rank fusion. The submitted entry used lexical retrieval and targeted parsing with no general semantic fallback. TASK-RET-V2 added hybrid search (BM25 plus a local dense model, rank fusion) and a quoted-clause fallback; see EVALUATION.md, "Retrieval v2". Measure recall at 1 and 5 separately from answer correctness on paraphrases and changed documents before deciding whether an embedding model justifies its memory and startup cost.
 
 ## 5. Explain conflicts that change the answer
 
