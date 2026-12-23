@@ -97,3 +97,6 @@ Dockerfile now downloads the BGE-small model (/opt/fastembed) and bakes the clau
 ## 23 Dec: Dockerfile committed and pushed, deploy requested by owner (G7). Result below once done.
 
 Deploy BLOCKED (23 Dec): no gcloud on this Mac and the Chrome extension is not connected, so Cloud Shell could not be driven. Push 52bfe24 is done. Live site still ad8991a. Owner to run the redeploy command in Cloud Shell or reconnect Chrome.
+
+## 23 Dec: SIU-001 (E7a) built locally, READY_FOR_REVIEW
+Owner authorized, in chat, using the password from the IT export (file 24) to open the SIU file, accepting that the public URL trusts the sent role. New app/siu.py: password only from env var SIU_PDF_PASSWORD, text in memory only, claims_manager only (also refused in the module); route placed first in ROUTES. tests/test_siu.py (9) PASS; tests/ 411 PASS; official scorer 110/110 locally (needs HF_HOME for the audio model). Local venv got `pypdf[crypto]==7.4.1` (owner approved; already pinned in app/requirements.txt). Not committed, pushed or deployed; independent REV not run. To go live: push, then redeploy with SIU_PDF_PASSWORD set as a Cloud Run runtime secret (deploy.sh replaces all env vars, so it must be added to the env file or set after). Not live: the live site still scores 107/110.
