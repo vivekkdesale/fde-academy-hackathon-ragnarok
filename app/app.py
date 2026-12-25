@@ -78,7 +78,7 @@ class Ask(BaseModel):
 
 # Compatibility hook for callers that instrument the old starter. No model is loaded.
 llm = None
-ROUTES = ("siu", "complex_docs", "finance", "lookups", "events", "retrieval", "coverage")
+ROUTES = ("siu", "complex_docs", "finance", "lookups", "events", "retrieval", "flood_cover")
 _context = OrderedDict()
 _lock = Lock()
 FOLLOWUP = re.compile(r"\b(?:how much|payable|pay[ -]?out|will it pay|what will .*pay)\b", re.I)
