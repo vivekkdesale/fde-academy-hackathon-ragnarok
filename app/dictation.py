@@ -40,7 +40,9 @@ def snapshot():
         # Without a tokenizer some libraries try to obtain one remotely.
         for name in ("model.bin", "tokenizer.json", "config.json", "vocabulary.txt"):
             path = folder / name
-            if not path.is_file() or not path.resolve().is_relative_to(CACHE) or not path.stat().st_size:
+            # Snapshot files are links into the hub's shared blobs folder, so they may resolve anywhere inside the
+            # hub folder (CACHE.parent), but never outside it.
+            if not path.is_file() or not path.resolve().is_relative_to(CACHE.parent) or not path.stat().st_size:
                 return None
         return folder
     except (OSError, ValueError):

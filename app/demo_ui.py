@@ -24,6 +24,7 @@ import getpass
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -294,7 +295,9 @@ def install(app, ask_fn, ask_model, data_dir):
             raise HTTPException(429, "Another voice message is being processed. Try again in a moment.")
         try:
             text = await run_in_threadpool(dictation.transcribe, pcm)
-        except Exception:
+        except Exception as error:
+            # The reason goes to the server log (never the audio); the user sees only the plain message.
+            logging.getLogger("uvicorn.error").warning("dictation failed: %s: %s", type(error).__name__, str(error)[:200])
             raise HTTPException(503, "Voice is unavailable just now. Please type your question.")
         finally:
             dictation.busy.release()

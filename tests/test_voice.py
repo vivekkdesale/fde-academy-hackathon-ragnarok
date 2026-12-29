@@ -96,3 +96,49 @@ def test_the_local_model_hears_the_sample_call():
     at = np.linspace(0, len(samples) - 1, int(len(samples) * 16000 / rate))
     pcm = np.interp(at, np.arange(len(samples)), samples).astype("<i2").tobytes()
     assert "claim" in dictation.transcribe(pcm).lower() or "call" in dictation.transcribe(pcm).lower()
+
+
+def _model(hub, blobs):
+    """A model folder laid out as the hub library does: snapshot files are links into a blobs folder."""
+    repo = hub / "models--Systran--faster-whisper-tiny.en"
+    revision = "a" * 40
+    snap = repo / "snapshots" / revision
+    snap.mkdir(parents=True)
+    (repo / "refs").mkdir()
+    (repo / "refs" / "main").write_text(revision)
+    blobs.mkdir(parents=True, exist_ok=True)
+    for name in ("model.bin", "tokenizer.json", "config.json", "vocabulary.txt"):
+        (blobs / name).write_bytes(b"x")
+        (snap / name).symlink_to(blobs / name)
+    return repo.resolve(), snap
+
+
+def test_a_model_whose_files_sit_in_the_shared_blobs_folder_is_found(tmp_path, monkeypatch):
+    repo, snap = _model(tmp_path / "hub", tmp_path / "hub" / "blobs")  # blobs beside the model folder, in the hub
+    monkeypatch.setattr(dictation, "CACHE", repo)
+    assert dictation.snapshot() == snap
+
+
+def test_a_model_whose_files_sit_in_its_own_blobs_folder_is_found(tmp_path, monkeypatch):
+    repo, snap = _model(tmp_path / "hub", tmp_path / "hub" / "models--Systran--faster-whisper-tiny.en" / "blobs")
+    monkeypatch.setattr(dictation, "CACHE", repo)
+    assert dictation.snapshot() == snap
+
+
+def test_a_model_file_linked_from_outside_the_hub_is_refused(tmp_path, monkeypatch):
+    repo, _ = _model(tmp_path / "hub", tmp_path / "elsewhere")
+    monkeypatch.setattr(dictation, "CACHE", repo)
+    assert dictation.snapshot() is None
+
+
+def test_a_dictation_failure_is_logged_without_the_audio(monkeypatch, caplog):
+    def boom(pcm):
+        raise ValueError("Offline model unavailable")
+    monkeypatch.setattr(dictation, "transcribe", boom)
+    c = client(monkeypatch)
+    verify(c)
+    with caplog.at_level("WARNING", logger="uvicorn.error"):
+        got = c.post("/demo/dictate", json=audio(b"\0" * 6400))
+    assert got.status_code == 503 and "type your question" in got.json()["detail"]
+    assert "dictation failed: ValueError: Offline model unavailable" in caplog.text
+    assert "AAAA" not in caplog.text
