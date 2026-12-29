@@ -167,7 +167,7 @@ def _several(req, caller, data_dir):
     lines = []
     for n, (part, r) in enumerate(done, 1):
         gap = r["value"] == "not_found" and not r["refused"]
-        lines.append(f"({n}) " + (f"I could not find an answer to: {part} " + (r["answer"] if r["sources"] == [] and "closest passage" in r["answer"] else "")
+        lines.append(f"({n}) " + (f"I could not find an answer to: {part} " + (r["answer"] if "closest passage" in r["answer"] else "")
                                   if gap else r["answer"]))
     first = next((r for _, r in done if not r["refused"] and r["value"] != "not_found"), done[0][1])
     sources = [src for _, r in done for src in r["sources"]]

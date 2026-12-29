@@ -96,20 +96,30 @@ def towing(q, index):
     cities = re.search(r"area: ([^.]+)", index["1.14"])[1].lower()
     locations = re.split(", | and ", cities)
     metro = any(re.search(r"\b" + re.escape(city) + r"\b", q) for city in locations)
-    if not metro and not re.search(r"\b(in|near|inside|outside|within|at|non.metro)\b", q):
-        return reply(None, "Where did the loss happen?")
-    metro = metro and not re.search("outside|non.metro|near", q)
+    placed = metro or re.search(r"\b(in|near|inside|outside|within|at|non.metro)\b", q)
+    if not placed and not re.search(r"limit|most|maxim|how much|reimburs|pay|cap\b", q):
+        return None  # not a rupee question (what a bill must show, and so on): general search
     rates = re.findall(r"₹([\d,]+) per claim", index["7.3"])
-    value = amount(rates[0 if metro else 1])
-    cite = MANUAL + ", sections 7.3 and 1.14"
-    if not metro:
+
+    def outside():
         amendments = re.findall(
             r"E-\s*(\d+) 7.3 Towing outside a Metro City[^₹]*₹([\d,]+)[^.]*\."
             r"[^.]*\. (" + DAY + r") Approved", index["annex"])
         active = [(day(dt), code, rate) for code, rate, dt in amendments if day(dt) <= TODAY]
         _, code, rate = max(active)
-        value = amount(rate)
-        cite += ", Annexure C E-" + code
+        return amount(rate), ", Annexure C E-" + code
+
+    cite = MANUAL + ", sections 7.3 and 1.14"
+    if not placed:  # a limit with no place: give both, rather than ask
+        far, extra = outside()
+        near = amount(rates[0])
+        return reply(None, f"The towing reimbursement limit is ₹{near:,} per claim inside a metro "
+                     f"city and ₹{far:,} per claim outside one.", cite + extra)
+    metro = metro and not re.search("outside|non.metro|near", q)
+    value = amount(rates[0])
+    if not metro:
+        value, extra = outside()
+        cite += extra
     return reply(value, f"The towing reimbursement limit is ₹{value:,} per claim.", cite)
 
 
@@ -196,13 +206,13 @@ def _answer(q, caller, data_dir, topic):
 
 
 TOPICS = {
-    "rc": r"\brc\b|registration certificate",
+    "rc": r"\brc\b(?!-\d)|registration certificate",
     "tow": r"\btow(?:ing|ed)?\b|flatbed|hauled",
     "updates": r"update.*customer|customer.*update",
     "bonus": r"no.claim bonus|\bncb\b",
     "engine": r"engine protect.*(?:cap|limit)|(?:cap|limit).*engine protect",
     "parts": r"(?:tyre|tire|tube|batter|fib(?:re|er)glass|spoiler)",
-    "report": r"intimat|report.*claim|claim.*report|notify.*loss",
+    "report": r"^(?!.*\b(?:theft|stolen|burgl\w+)\b).*(?:intimat|report.*claim|claim.*report|notify.*loss)",
 }
 
 

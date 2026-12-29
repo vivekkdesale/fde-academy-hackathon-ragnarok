@@ -191,3 +191,21 @@ def test_a_statement_followed_by_a_question_is_not_split():
          "on one claim. How much of that will LaneSure pay?")
     assert general.split_intents(q) == [(q, None)]
     assert general.split_intents("Is flood damage covered. Also what is the towing limit in Pune?")[1][0].startswith("Also what")
+
+
+def test_runner_up_clause_that_holds_the_key_words_beats_a_top_clause_that_misses_them():
+    r = ask("Does Wording version 4 apply to a policy that started on 15 September 2026?")
+    assert "couldn't find a rule" not in r["answer"] and "2026/31" in r["answer"]
+    assert r["sources"] and not r["refused"]
+
+
+def test_clause_holding_most_key_words_is_quoted_with_its_source():
+    r = ask("Is a claim for tyre damage covered without the Tyre Protect add-on?")
+    assert "clause N2" in r["answer"] and "couldn't find" not in r["answer"]
+    assert any("Addon_Covers" in s for s in r["sources"])
+
+
+def test_weak_match_is_hedged_but_still_cites_the_closest_clause():
+    r = ask("How long does a customer have to intimate a theft claim?")
+    assert "couldn't find a rule" in r["answer"] and r["value"] == "not_found"
+    assert r["sources"]

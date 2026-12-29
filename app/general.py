@@ -54,6 +54,9 @@ def split_intents(question):
     return [(p + "?", parts[n - 1] if n and BACK_REFERENCE.search(p) else None) for n, p in enumerate(parts[:3])]
 
 
+LOOSE_SUPPORT = 0.5      # a clause holding at least this share of the key words is quoted rather than hedged
+
+
 def _confident(question, t):
     """Accept a match for answering only when the evidence is strong. Tuned on the files named above."""
     if t["named_missing"]:
@@ -201,7 +204,7 @@ def _body(chunk):
 def _closest(question, top, ix, reason):
     sentence = _best(question, _body(top))
     return payable.reply(f"I couldn't find a rule that answers this directly ({reason}). The closest passage is "
-                         f"{_name(top)}, {top['loc']}: {sentence}", "not_found")
+                         f"{_name(top)}, {top['loc']}: {sentence}", "not_found", [f"{top['file']}, {top['loc']}"])
 
 
 def answer(question, caller, data_dir):
@@ -218,9 +221,12 @@ def answer(question, caller, data_dir):
     if not hits or not _confident(question, trace):
         return None
     top = hits[0]
+    ix = search.index(data_dir)
+    if not trace["id_hit"] and not ix.support(question, top)[1]:
+        # The best-ranked clause misses the key words: a runner-up that holds them is the better answer.
+        top = next((h for h in hits[1:] if h.get("quality", 1.0) >= 0.8 and ix.support(question, h)[1]), top)
     if INJECTION.search(top["text"]):
         return None
-    ix = search.index(data_dir)
     if top.get("quality", 1.0) < 0.8:
         gone = f" It was withdrawn by {_name({'file': top['withdrawn_by'], 'title': top['withdrawn_by']})}." if top.get("withdrawn_by") else ""
         name = _name(top)
@@ -232,7 +238,7 @@ def answer(question, caller, data_dir):
                     and h["file"].startswith("04_Claims_Desk_SOP" if doc == "sop" else "16_Motor_Claims_Manual")), None)
     both_text = {**top, "text": top["text"] + (" " + pointed["text"] if pointed and len(top["text"].split()) < 30 else "")}
     support, both, rarest = ix.support(question, both_text)
-    if not trace["id_hit"] and not both:
+    if not trace["id_hit"] and not both and support < LOOSE_SUPPORT:
         return _closest(question, top, ix, "the closest clause does not contain the key words of the question")
     versions = {} if version else _versions(ix, top)
     label = "the policy wording" if top["kind"] == "wording" else _name(top)
@@ -248,4 +254,4 @@ def answer(question, caller, data_dir):
         sources.append(f"{pointed['file']}, {pointed['loc']}")
     keyed = ix.support(question, {"title": "", "text": sentence, "loc": ""})[2]      # the rarest key word is in the quoted sentence
     return payable.reply(f"According to {label}, {top['loc']}{note}: {sentence}",
-                         _value(question, sentence) if keyed and not note else None, sources)
+                         _value(question, sentence) if keyed and not note and (both or trace["id_hit"]) else None, sources)

@@ -122,3 +122,33 @@ def test_scan_fallback(monkeypatch):
         assert events.route("Collision photo limit now?", STAFF, DATA)["value"] == 60000
     finally:
         events.circular_text.cache_clear()
+
+
+def route(question):
+    return retrieval.route(question, STAFF, DATA)
+
+
+def test_towing_bill_contents_is_not_a_location_question():
+    assert route("What must a towing bill show?") is None
+
+
+def test_towing_limit_without_a_place_gives_both_limits():
+    result = route("What is the towing reimbursement limit after Annexure C?")
+    assert result and not result["refused"] and result["value"] is None
+    assert "inside a metro city" in result["answer"] and "outside one" in result["answer"]
+
+
+def test_towing_limit_with_a_place_still_gives_one_figure():
+    assert isinstance(route("Most we pay for towing inside Mumbai city?")["value"], int)
+
+
+def test_rate_card_addendum_is_not_the_registration_certificate():
+    assert route("Is the rate card addendum RC-2027-01 already effective?") is None
+
+
+def test_registration_certificate_question_still_answers():
+    assert "DigiLocker" in route("Can the RC be shown from DigiLocker?")["answer"]
+
+
+def test_theft_intimation_does_not_get_the_own_damage_period():
+    assert route("How long does a customer have to intimate a theft claim?") is None
