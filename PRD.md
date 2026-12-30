@@ -2,7 +2,7 @@
 
 **Problem.** A claims executive who selects wording by accident date instead of policy start date could overstate a payment by ₹100 in the [kit’s worked example](hackathon/PRIMER.md).
 
-**Users and roles.** Verify the signed-in user against customer or staff records. Ignore role claims in chat. Customers see their own policies and claims. For delegated status requests, require a matching written authorisation on file (E3). Executives see all claims and policies, only the last four characters of phones and emails, and no fraud flags. Managers see full records, including contacts and flags.
+**Users and roles.** The **CXO is the key decision maker**: they decide on funding and see a read-only executive view of aggregate figures, with no personal data and no `/ask` role. Verify the signed-in user against customer or staff records. Ignore role claims in chat. Customers see their own policies and claims. For delegated status requests, require a matching written authorisation on file (E3). Executives see all claims and policies, only the last four characters of phones and emails, and no fraud flags. Managers see full records, including contacts and flags.
 
 **Must answer.** Give a plain-language answer and cite the file and clause or `database: tables`.
 

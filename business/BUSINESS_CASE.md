@@ -23,7 +23,7 @@ All titles, desires, fears and frustrations below are **ASSUMPTION**.
 
 | Role | Wants | Fears | Frustrated by |
 |---|---|---|---|
-| Economic buyer: COO (holds the claims operations budget) | Lower cost and leakage per claim | Paying for a tool nobody uses | Unclear payback |
+| Key decision maker and economic buyer: CXO, here the COO (holds the claims operations budget) | Lower cost and leakage per claim | Paying for a tool nobody uses | Unclear payback |
 | Sponsor: Head of Motor Claims | Consistent, defensible settlements | A confident wrong answer | Disputes and escalations |
 | Technical approver: CIO or IT head | Read-only, low-effort integration | Fragile system, unplanned cost | Messy source files |
 | Risk approver: Compliance, Risk, Information Security | Traceable answers, masked data | Privacy breach, planted instructions | No audit trail |

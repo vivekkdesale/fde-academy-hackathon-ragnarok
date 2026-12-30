@@ -19,12 +19,23 @@ A read-only claims assistant for a motor insurer: customers and claims staff ask
 
 There is also a LaneSure website with a claim helpdesk, a staff desk (`/staff`) with the open-claim queue, and an executive view of aggregate figures. To try the helpdesk, verify with car registration `TS09HY6441` and mobile number `01048 97481` (made-up data from the kit). Staff and executive logins are shown in the video; their password is not published.
 
+## Who it is for
+
+| User | What they get |
+|---|---|
+| **CXO, the key decision maker** | Executive view: claim volumes, turnaround, disputes, payment exceptions, source coverage and cost, each with how it was obtained. Aggregates only, no personal data |
+| Claims Manager | All claims, referrals, approval limits and fraud flags |
+| Claims Executive | Amount, rule and source for any claim, with contacts masked |
+| Customer | Status and payable amount for their own claims |
+
 ## How it works
 
 ```mermaid
 flowchart LR
     U([Customer / Executive / Manager]) --> A["POST /ask<br/>FastAPI"]
     W([LaneSure web pages]) -->|signed cookie session| A
+    X([CXO: key decision maker]) -->|executive view| W
+    W -->|aggregates only| B
     A --> C["Identity check<br/>staff and customers tables"]
     C --> R["Rules router<br/>read-only, refusals first"]
     R --> H["Typed handlers<br/>documents, finance, lookups,<br/>dated events, clauses"]

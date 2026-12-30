@@ -6,7 +6,7 @@ Internal hypothesis document, not sales material. LaneSure is fictional and its 
 
 ## Target customer and buyer (all [A])
 - **Target customer:** a mid-sized Indian general insurer with about 10,000 motor own-damage claims a year and several policy wordings in force.
-- **Economic buyer and first CXO:** the COO, who holds the claims operations budget.
+- **Key decision maker and economic buyer:** the CXO, here the COO, who holds the claims operations budget.
 - **Sponsor and daily owner:** Head of Motor Claims. **Can block:** CIO, Compliance, Information Security.
 
 **Why the COO would buy [A]:** if a pilot shows that wrong-rule payments are material and that cited answers reduce them, the COO can act on claims cost, service time and traceability together. Without that evidence there is no purchase case.

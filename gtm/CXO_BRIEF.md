@@ -1,4 +1,4 @@
-# Claims intelligence for motor claims | COO briefing
+# Claims intelligence for motor claims | CXO (COO) briefing
 
 **Decision requested — sponsor a retrospective audit before funding a pilot.** Our proposed customer is a mid-sized Indian general insurer managing several policy versions. No customer interviews have been conducted. The buying process, operating problem and financial assumptions below remain hypotheses.
 
