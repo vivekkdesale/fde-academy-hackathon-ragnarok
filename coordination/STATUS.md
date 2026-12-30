@@ -103,3 +103,8 @@ Owner authorized, in chat, using the password from the IT export (file 24) to op
 
 ## 25 Dec: SIU-001 live (ff7051b, revision 00011-r6x)
 Deployed from Cloud Shell, then SIU_PDF_PASSWORD set as a Cloud Run env var (read inside Cloud Shell from the kit's IT export; not in git or the image). Official scorer against the live URL: 110/110 (E7 passes). deploy.sh replaces env vars, so the SIU password must be set again after any redeploy. Independent REV not run. Public /ask still trusts the sent role, so a claimed manager reads SIU recommendations (accepted by the owner).
+
+## 30 Dec: live build checked, scorer 110/110
+Official scorer against the live URL: 110/110 (44 of 44 handled, 53 of 53 questions answered). SCORECARD.md updated from this run.
+Live build: behaves like HEAD 76ad7bf (flood relief, flood cover and tyre add-on probes). Inferred from answers; Cloud Run revision not read (no gcloud), and the deploy was not recorded.
+NOT_EXECUTED: voice dictation on the live site (eabe308 fix), independent REV of the 29 Dec commits.
